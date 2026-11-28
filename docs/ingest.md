@@ -44,6 +44,10 @@ Each unit (an experiment, a job, a session) owns one Parquet part per table and 
 Re-ingesting replaces the unit's rows by `run_id`, so it adds no duplicates. A trial that finished on a later day
 moves partitions instead of staying behind.
 
+A session's unit is `session-<hangar.session.id>`, read from its trace, so `ingest session <name>` and `ingest file`
+share one part. Before, `ingest session` named the part for the ref it was given. Re-ingesting moves those rows out
+of the old `part-session-<name>` parts, its session's name or that ref, and other runs there stay.
+
 ## Validation
 
 The index and manifests are checked against hangar's `experiment.schema.json` and `manifest.schema.json`. Those are
