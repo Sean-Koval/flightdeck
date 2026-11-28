@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from hangar_export import Recorded, no_proxy  # noqa: F401  (a fixture, used through usefixtures)
+from hangar_export import Recorded, export_routes, fixture_export, no_proxy  # noqa: F401  (no_proxy: a fixture)
 from hangar_outbox import kv, write_run
 from typer.testing import CliRunner
 
@@ -322,3 +322,79 @@ def test_the_ingest_benchmark_runs_on_a_small_plane(capsys: pytest.CaptureFixtur
     assert bench.main(["--units", "6", "--days", "2", "--runs", "1", "--spans", "1", "--repeat", "1"]) == 0
     out = capsys.readouterr().out
     assert "ingest job " in out and "ingest session " in out, out
+
+
+# --- KAN-634 -----------------------------------------------------------------------------------------------------
+
+TRIAL = "t01/control/1"  # run as trace_job.json's job in `trial_export`
+
+
+@pytest.fixture(scope="module")
+def trial_export(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The fixture experiment, with trial t01/control/1's hangar job set to trace_job.json's `job-fixture01`."""
+    d = tmp_path_factory.mktemp("export")
+    index = fixture_export.build(d)
+    next(t for t in index["trials"] if t["key"] == TRIAL)["job"] = "job-fixture01"
+    (d / "index.json").write_text(json.dumps(index))
+    return d
+
+
+def files_of(root: Path) -> dict[str, bytes]:
+    return {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*.parquet"))}
+
+
+@pytest.mark.usefixtures("no_proxy")
+@pytest.mark.parametrize("how", ["rest", "file"])
+@pytest.mark.parametrize("order", [("experiment", "job"), ("job", "experiment"), ("experiment", "session"),
+                                   ("session", "experiment")])
+def test_an_experiment_trial_and_its_job_or_session_are_stored_once(tmp_path: Path, trial_export: Path, how: str,
+                                                                     order: tuple[str, str]) -> None:
+    """The experiment owns its trials' jobs: in either order only its copy stays, with the grades and trial key. A
+    job or main session ingested after it writes nothing and says so; one ingested before leaves no part behind."""
+    job, session, manifest = FIX / "trace_job.json", main_session(tmp_path), FIX / "manifest_turn.json"
+    routes = {**export_routes(trial_export), "/api/jobs/job-fixture01/trace": job,
+              "/api/jobs/job-fixture01/manifest?turn=1": manifest, "/api/sessions/main/trace": session}
+    plane, want = tmp_path / "plane", tmp_path / "want"
+    with Recorded(routes) as hangar:
+        args = {"experiment": ["experiment", fixture_export.EXP], "job": ["job", "job-fixture01"],
+                "session": ["session", "main"]}
+        args = {k: [*v, "--hangar", hangar.url] for k, v in args.items()}
+        if how == "file":
+            args = {"experiment": ["export", str(trial_export)], "job": ["file", str(job), "--manifest", str(manifest)],
+                    "session": ["file", str(session)]}
+        for what in ("other", *order):
+            if what == "other":  # a session of no job stays as it was
+                ingest("file", str(FIX / "trace_session_good.json"), "--out", str(plane))
+                continue
+            before = files_of(plane)
+            out = ingest(*args[what], "--out", str(plane))
+            if what != "experiment" and order[0] == "experiment":
+                assert out.strip() == (f"{'job-job-fixture01' if what == 'job' else 'session-ses-fixture01'}: skipped, "
+                                       f"experiment trial {fixture_export.EXP}/{TRIAL} holds its job -> {plane}")
+                assert files_of(plane) == before  # nothing written
+        ingest("file", str(FIX / "trace_session_good.json"), "--out", str(want))
+        ingest(*args["experiment"], "--out", str(want))
+    assert tables(plane) == tables(want)
+    assert {p.split("/")[1] for p in parts(plane)} == {f"part-experiment-{fixture_export.EXP}.parquet",
+                                                       "part-session-ses-09a5e19b.parquet"}
+    con = connect(str(plane))
+    assert con.sql("select run_id, source, trial_key from runs where job_id = 'job-fixture01'").fetchall() == [
+        (f"{fixture_export.EXP}/{TRIAL}", "experiment", TRIAL)]
+    assert con.sql("select count(*) from spans where job_id = 'job-fixture01' and source != 'experiment'").fetchone() \
+        == (0,)
+
+
+@pytest.mark.parametrize("order", [("experiment", "job"), ("job", "experiment")])
+def test_a_job_that_is_no_trial_is_stored_beside_an_experiment(tmp_path: Path, trial_export: Path,
+                                                               order: tuple[str, str]) -> None:
+    doc = json.loads((FIX / "trace_job.json").read_text())
+    res = doc["resourceSpans"][0]["resource"]
+    res["attributes"] = [a for a in res["attributes"] if a["key"] != "hangar.job.id"] + kv({"hangar.job.id": "job-x"})
+    (job := tmp_path / "job.json").write_text(json.dumps(doc))
+    plane, args = tmp_path / "plane", {"experiment": ["export", str(trial_export)], "job": ["file", str(job)]}
+    for what in order:
+        assert "skipped" not in ingest(*args[what], "--out", str(plane))
+    assert "runs/part-job-job-x.parquet" in parts(plane)
+    con = connect(str(plane))
+    assert con.sql("select source, count(*) from runs group by 1 order by 1").fetchall() == [
+        ("experiment", len(json.loads((trial_export / "index.json").read_text())["trials"])), ("job", 1)]
