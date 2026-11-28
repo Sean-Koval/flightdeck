@@ -6,6 +6,8 @@ checklist ([agent-factory: Releasing](https://sean-koval.github.io/agent-factory
 
 ## Unreleased
 
+- **Ingest:** `ingest job` and `ingest session` (or `ingest file`) of a job's main session store its runs once, the
+  job's copy, in either order, instead of once in each part ([Ingest](https://sean-koval.github.io/flightdeck/ingest/#idempotent), KAN-632).
 - **Ingest:** `ingest session <name>` and `ingest file` name a session's part for its `hangar.session.id`, so ingesting
   it both ways no longer writes its runs twice. Re-ingesting a session moves its rows out of the
   `part-session-<name>` part an earlier `ingest session` wrote ([Ingest](https://sean-koval.github.io/flightdeck/ingest/#idempotent), KAN-312).

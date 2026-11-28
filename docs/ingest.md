@@ -48,6 +48,13 @@ A session's unit is `session-<hangar.session.id>`, read from its trace, so `inge
 share one part. Before, `ingest session` named the part for the ref it was given. Re-ingesting moves those rows out
 of the old `part-session-<name>` parts, its session's name or that ref, and other runs there stay.
 
+A job's main session ingested as a session holds the job's runs: the same `hangar.run.id`. Each run is stored once,
+the job's copy, in either order. Ingesting the job takes its runs out of every session part. Ingesting the
+session skips the runs a job part already holds.
+
+The job's copy wins because its rows are richer: its state, verify result, PR and after-turn checks. Re-ingest the
+job to refresh a turn it caught while running. Experiment and local run-set parts are left alone.
+
 ## Validation
 
 The index and manifests are checked against hangar's `experiment.schema.json` and `manifest.schema.json`. Those are
