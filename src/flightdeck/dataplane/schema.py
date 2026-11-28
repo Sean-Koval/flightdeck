@@ -108,9 +108,8 @@ def write_partitioned(name: str, rows: list[dict], root: str, part: str = "part-
         stale.unlink()
     paths = []
     for day in sorted({r.get("dt") or "unknown" for r in rows}):
-        part_dir = Path(root) / name / f"dt={day}"
-        part_dir.mkdir(parents=True, exist_ok=True)
-        path = part_dir / f"{part}.parquet"
+        path = Path(root) / name / f"dt={day}" / f"{part}.parquet"
+        path.parent.mkdir(parents=True, exist_ok=True)
         table = to_table(name, [r for r in rows if (r.get("dt") or "unknown") == day])
         pq.write_table(table.drop_columns(["dt"]), path, compression="zstd")
         paths.append(str(path))
@@ -119,8 +118,5 @@ def write_partitioned(name: str, rows: list[dict], root: str, part: str = "part-
 
 def read_part(name: str, root: str, part: str) -> list[dict]:
     """The rows of one part across its days, with `dt` from the path."""
-    rows = []
-    for path in sorted(Path(root).glob(f"{name}/dt=*/{part}.parquet")):
-        day = path.parent.name.removeprefix("dt=")
-        rows += [{**r, "dt": day} for r in pq.read_table(path).to_pylist()]
-    return rows
+    paths = sorted(Path(root).glob(f"{name}/dt=*/{part}.parquet"))
+    return [{**r, "dt": p.parent.name.removeprefix("dt=")} for p in paths for r in pq.read_table(p).to_pylist()]

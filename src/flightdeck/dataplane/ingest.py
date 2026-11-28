@@ -21,6 +21,7 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
+import duckdb
 import typer
 
 from flightdeck.dataplane import flatten, schema
@@ -149,13 +150,15 @@ def read_trace_file(trace: Path, manifests: list[Path]) -> tuple[list, Tables]:
 def write_unit(tables: Tables, out: str, unit: str, *legacy: str) -> dict[str, int]:
     """Merge one unit's rows into `out`, replacing rows of a re-ingested `run_id` in its part and `legacy` ones'. A run
     is kept once: a job takes its runs out of session parts, and a session skips those a job holds (richer rows)."""
-    on_disk = sorted({p.stem for p in Path(out).glob("*/dt=*/part-*.parquet")})
-    held = {r["run_id"] for p in on_disk if p.startswith("part-job-") and unit.startswith("session-")
-            for name in tables for r in schema.read_part(name, out, p)}
+    other = {"session": "part-job-", "job": "part-session-"}.get(unit.partition("-")[0])  # a run is stored once
+    files = [str(p) for name in tables for p in Path(out).glob(f"{name}/dt=*/{other}*.parquet")] if other else []
+    query = "select distinct parse_filename(filename, true), run_id from read_parquet(?, filename = true)"
+    found = set(duckdb.connect().execute(query, [files]).fetchall()) if files else set()  # (part, run_id): one scan
     ids = {r["run_id"] for rows in tables.values() for r in rows}  # every table's: a run's rows move together
+    held = {r for p, r in found if p.startswith("part-job-")}  # a session skips a job's runs
     tables = {name: [r for r in rows if r["run_id"] not in held] for name, rows in tables.items()}
     parts = ["part-" + re.sub(r"[^A-Za-z0-9._-]", "_", u) for u in (unit, *legacy)]
-    parts += [p for p in on_disk if p.startswith("part-session-") and unit.startswith("job-")]
+    parts += sorted({p for p, r in found if r in ids and p.startswith("part-session-")})  # read whole: they lose rows
     for name, rows in tables.items():
         for i, part in enumerate(dict.fromkeys(parts)):  # another part keeps its other rows; with none, its files go
             old = schema.read_part(name, out, part)
