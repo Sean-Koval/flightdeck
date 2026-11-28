@@ -6,6 +6,9 @@ checklist ([agent-factory: Releasing](https://sean-koval.github.io/agent-factory
 
 ## Unreleased
 
+- **Ingest:** `ingest session <name>` and `ingest file` name a session's part for its `hangar.session.id`, so ingesting
+  it both ways no longer writes its runs twice. Re-ingesting a session moves its rows out of the
+  `part-session-<name>` part an earlier `ingest session` wrote ([Ingest](https://sean-koval.github.io/flightdeck/ingest/#idempotent), KAN-312).
 - **Data plane:** the new `spans.tool_input_clipped` column carries hangar's `hangar.tool.input_clipped`. A call whose
   input hangar cut to its 200-character preview counts in the new `process_metrics.clipped_calls`, and the report says how many
   trials had one. Still `flightdeck.parquet/v1`: a data plane written before a column was added still opens, and

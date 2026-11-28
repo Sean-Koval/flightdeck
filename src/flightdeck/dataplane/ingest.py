@@ -126,35 +126,37 @@ def with_manifests(rows: Tables, manifests: Any) -> Tables:
     return out
 
 
-def fetch_trace(kind: str, name: str, base: str, token: str | None, turn: int | None = None) -> Tables:
-    """Rows from a job's or session's trace over REST, with the manifest of each turn it holds."""
-    path = f"/api/{kind}s/{urllib.parse.quote(name, safe='')}"
-    rows = flatten.flatten_trace(_get(base, f"{path}/trace" + (f"?turn={turn}" if turn else ""), token))
-    got = ((_get(base, f"{path}/manifest?turn={n}", token, missing=True), f"{kind} {name} turn {n} manifest")
-           for n in [r["turn"] for r in rows["runs"] if r.get("turn") is not None])
-    return with_manifests(rows, ((m, what) for m, what in got if m is not None))
-
-
-def read_trace_file(trace: Path, manifests: list[Path]) -> tuple[str, Tables]:
-    """A saved trace and manifests as REST ingest loads them, and their unit: `job-<id>` or else `session-<id>`."""
-    doc = json.loads(trace.read_text(encoding="utf-8"))
+def trace_units(doc: dict) -> list[str]:
+    """A trace's unit for every command: `job-<id>`, or `session-<hangar.session.id>` then legacy `session-<name>`."""
     res = flatten.otlp_attrs(((doc.get("resourceSpans") or [{}])[0].get("resource") or {}).get("attributes", []))
     job = res.get("hangar.export.scope", "job") == "job" and res.get("hangar.job.id")
-    return f"job-{job}" if job else f"session-{res.get('hangar.session.id')}", with_manifests(
+    return [f"job-{job}"] if job else [f"session-{res.get(k)}" for k in ("hangar.session.id", "hangar.session.name")]
+
+
+def fetch_trace(kind: str, name: str, base: str, token: str | None, turn: int | None = None) -> tuple[list, Tables]:
+    """A job's or session's units (`trace_units`) and rows over REST, with the manifest of each turn its trace holds."""
+    path = f"/api/{kind}s/{urllib.parse.quote(name, safe='')}"
+    rows = flatten.flatten_trace(doc := _get(base, f"{path}/trace" + (f"?turn={turn}" if turn else ""), token))
+    got = ((_get(base, f"{path}/manifest?turn={n}", token, missing=True), f"{kind} {name} turn {n} manifest")
+           for n in [r["turn"] for r in rows["runs"] if r.get("turn") is not None])
+    return trace_units(doc), with_manifests(rows, ((m, what) for m, what in got if m is not None))
+
+
+def read_trace_file(trace: Path, manifests: list[Path]) -> tuple[list, Tables]:
+    """A saved trace's units (`trace_units`) and rows, with its manifests, as REST ingest loads them."""
+    return trace_units(doc := json.loads(trace.read_text(encoding="utf-8"))), with_manifests(
         flatten.flatten_trace(doc), [(json.loads(p.read_text(encoding="utf-8")), str(p)) for p in manifests])
 
 
-def write_unit(tables: Tables, out: str, unit: str) -> dict[str, int]:
-    """Merge one unit's rows into `out`: rows whose `run_id` is re-ingested are replaced. Returns rows per table."""
-    part = "part-" + re.sub(r"[^A-Za-z0-9._-]", "_", unit)
-    counts = {}
+def write_unit(tables: Tables, out: str, unit: str, *legacy: str) -> dict[str, int]:
+    """Merge one unit's rows into `out`, replacing rows with a re-ingested `run_id` in its part and `legacy` ones'."""
+    parts = list(dict.fromkeys("part-" + re.sub(r"[^A-Za-z0-9._-]", "_", u) for u in (unit, *legacy)))
     for name, rows in tables.items():
         new = {r["run_id"] for r in rows}
-        kept = [r for r in schema.read_part(name, out, part) if r["run_id"] not in new]
-        if rows or kept:
-            schema.write_partitioned(name, kept + rows, out, part)
-        counts[name] = len(rows)
-    return counts
+        for i, part in enumerate(parts):  # a legacy part keeps its other rows; with none left, its files go
+            kept = [r for r in schema.read_part(name, out, part) if r["run_id"] not in new]
+            schema.write_partitioned(name, kept + ([] if i else rows), out, part)
+    return {name: len(rows) for name, rows in tables.items()}
 
 
 # --- CLI ---------------------------------------------------------------------------------------------------------
@@ -166,44 +168,44 @@ TURN = typer.Option(None, help="Only this turn.")
 MANIFEST = typer.Option([], help="A manifest of one of the trace's turns; repeatable.")
 
 
-def _run(unit: str, out: str, load: Any, hangar: str | None = "") -> None:
-    """Load one unit's rows (`load(base_url, token)`) and merge them into `out`."""
+def _run(out: str, load: Any, hangar: str | None = "", *legacy: str) -> None:
+    """Load one unit's names and rows (`load(base_url, token)`) and merge them into `out` (`write_unit`)."""
     if hangar is None:
         raise typer.BadParameter("pass --hangar or set HANGAR_URL")
     out = os.path.expanduser(out)
-    counts = write_unit(load(hangar, os.environ.get("HANGAR_TOKEN")), out, unit)
-    typer.echo(f"{unit}: " + ", ".join(f"{n} {t}" for t, n in counts.items()) + f" -> {out}")
+    units, tables = load(hangar, os.environ.get("HANGAR_TOKEN"))
+    counts = write_unit(tables, out, *units, *legacy)
+    typer.echo(f"{units[0]}: " + ", ".join(f"{n} {t}" for t, n in counts.items()) + f" -> {out}")
 
 
 @app.command("export")
 def ingest_export(directory: Path, out: str = OUT) -> None:
     """Ingest the files `hangar experiment export -o DIR` wrote."""
     exp_id = json.loads((directory / "index.json").read_text(encoding="utf-8"))["id"]
-    _run(f"experiment-{exp_id}", out, lambda *_: read_export(directory))
+    _run(out, lambda *_: ([f"experiment-{exp_id}"], read_export(directory)))
 
 
 @app.command("experiment")
 def ingest_experiment(exp_id: str, hangar: str = HANGAR, out: str = OUT) -> None:
     """Fetch an experiment over REST (raw files kept under <out>/raw/<id>/) and ingest it."""
     raw = Path(os.path.expanduser(out)) / "raw" / exp_id
-    _run(f"experiment-{exp_id}", out, lambda url, tok: read_export(fetch_experiment(exp_id, url, tok, raw)), hangar)
+    _run(out, lambda *auth: ([f"experiment-{exp_id}"], read_export(fetch_experiment(exp_id, *auth, dest=raw))), hangar)
 
 
 @app.command("job")
 def ingest_job(job_id: str, hangar: str = HANGAR, out: str = OUT) -> None:
     """Ingest a job's trace and its turns' manifests over REST."""
-    _run(f"job-{job_id}", out, lambda url, tok: fetch_trace("job", job_id, url, tok), hangar)
+    _run(out, lambda url, tok: ([f"job-{job_id}"], fetch_trace("job", job_id, url, tok)[1]), hangar)
 
 
 @app.command("file")
 def ingest_file(trace: Path, manifest: list[Path] = MANIFEST, out: str = OUT) -> None:
     """Ingest a saved job or session trace (`hangar://jobs/<id>/trace`, an offline `hangar.trace/v1` file) without
     hangar: the rows `ingest job` or `ingest session` writes. Without `--manifest`, ids come from the trace."""
-    unit, tables = read_trace_file(trace, manifest)
-    _run(unit, out, lambda *_: tables)
+    _run(out, lambda *_: read_trace_file(trace, manifest))
 
 
 @app.command("session")
 def ingest_session(name: str, turn: int = TURN, hangar: str = HANGAR, out: str = OUT) -> None:
     """Ingest a session's trace (or one turn's) and the turns' manifests over REST."""
-    _run(f"session-{name}", out, lambda url, tok: fetch_trace("session", name, url, tok, turn), hangar)
+    _run(out, lambda url, tok: fetch_trace("session", name, url, tok, turn), hangar, f"session-{name}")

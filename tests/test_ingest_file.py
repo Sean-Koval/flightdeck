@@ -16,6 +16,7 @@ from typer.testing import CliRunner
 from flightdeck.cli import app
 from flightdeck.dataplane import flatten, schema
 from flightdeck.dataplane.duck import connect
+from flightdeck.dataplane.ingest import write_unit
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "hangar"
 DIGESTS = {"hangar.harness.digest": "sha256:" + "a" * 64, "hangar.environment.digest": "sha256:" + "b" * 64}
@@ -91,6 +92,47 @@ def test_a_session_trace_without_a_manifest_matches_rest_session_ingest(tmp_path
         ingest("session", "dev-a-s1", "--turn", "1", "--hangar", hangar.url, "--out", str(tmp_path / "rest"))
     assert ingest("file", str(trace), "--out", str(tmp_path / "file")).startswith("session-ses-09a5e19b: 1 runs")
     assert tables(tmp_path / "file") == tables(tmp_path / "rest")
+
+
+def parts(root: Path) -> set[str]:
+    return {f"{p.parent.parent.name}/{p.name}" for p in root.glob("*/dt=*/*.parquet")}
+
+
+@pytest.mark.usefixtures("no_proxy")
+@pytest.mark.parametrize("order", [("session", "file"), ("file", "session")])
+def test_a_session_ingested_by_name_and_from_its_file_lands_once(tmp_path: Path, order: tuple[str, str]) -> None:
+    """Both name the unit by the trace's `hangar.session.id`, not the name it was fetched by (KAN-312)."""
+    trace, plane = FIX / "trace_session_good.json", tmp_path / "plane"
+    with Recorded({"/api/sessions/s1/trace?turn=1": trace}) as hangar:
+        args = {"session": ["session", "s1", "--turn", "1", "--hangar", hangar.url], "file": ["file", str(trace)]}
+        for how in order:
+            assert ingest(*args[how], "--out", str(plane)).startswith("session-ses-09a5e19b: 1 runs")
+    ingest("file", str(trace), "--out", str(tmp_path / "once"))
+    assert {p.split("/")[1] for p in parts(plane)} == {"part-session-ses-09a5e19b.parquet"}
+    assert tables(plane) == tables(tmp_path / "once")
+    assert connect(str(plane)).sql("select count(*) from runs").fetchone() == (1,)
+
+
+@pytest.mark.usefixtures("no_proxy")
+@pytest.mark.parametrize(("how", "names"), [("session", ["s1", "dev-a-s1"]), ("file", ["s1"])])
+def test_re_ingest_drops_a_session_from_the_parts_its_name_wrote_before(tmp_path: Path, how: str,
+                                                                        names: list[str]) -> None:
+    """A data plane from before the fix holds the session under `part-session-<ref>`: its name (both commands know it
+    from the trace) or the ref `ingest session` was given. Re-ingesting leaves one copy, and another session's run."""
+    trace, plane, once = FIX / "trace_session_good.json", tmp_path / "plane", tmp_path / "once"
+    rows = flatten.flatten_trace(json.loads(trace.read_text()))
+    other = {**rows["runs"][0], "run_id": "ses-other/turn/1", "session_id": "ses-other"}
+    for name in names:
+        write_unit({**rows, "runs": [*rows["runs"], other]}, str(plane), f"session-{name}")
+    with Recorded({"/api/sessions/dev-a-s1/trace?turn=1": trace}) as hangar:
+        rest = ["session", "dev-a-s1", "--turn", "1", "--hangar", hangar.url]
+        ingest(*(rest if how == "session" else ["file", str(trace)]), "--out", str(plane))
+    ingest("file", str(trace), "--out", str(once))
+    assert parts(plane) == parts(once) | {f"runs/part-session-{name}.parquet" for name in names}
+    assert connect(str(plane)).sql("select run_id from runs order by 1").fetchall() == sorted(
+        [(rows["runs"][0]["run_id"],)] + [("ses-other/turn/1",)] * len(names))
+    got, want = tables(plane), tables(once)
+    assert {t: v for t, v in got.items() if t != "runs"} == {t: v for t, v in want.items() if t != "runs"}
 
 
 def test_a_manifest_that_misses_hangars_schema_warns_and_keeps_going(tmp_path: Path) -> None:
