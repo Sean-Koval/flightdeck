@@ -89,7 +89,7 @@ Ratified with a cap. The batch is closed at **3,785** counted lines, and rule 3'
 
 <div class="af-next">
 <ul>
-<li><a href="../">Decisions</a> Every record, by theme.</li>
-<li><a href="../0008-cleanup-after-the-ports/">0008: Cleanup after the ports</a> The next record on the line budget.</li>
+<li><a href="index.md">Decisions</a> Every record, by theme.</li>
+<li><a href="0008-cleanup-after-the-ports.md">0008: Cleanup after the ports</a> The next record on the line budget.</li>
 </ul>
 </div>
