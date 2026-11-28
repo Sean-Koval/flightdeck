@@ -61,5 +61,7 @@ run, the spec's pass^k falls from 1 to 0 and the mutant is killed. The no-op is 
 
 ## Next
 
-- [Statistics](statistics.md#mutation-scores): how a mutant is judged killed.
-- [Behavior specs](behavior-specs.md): the specs a mutant has to trip.
+<div class="af-next" markdown>
+- [Statistics](statistics.md#mutation-scores) How a mutant is judged killed.
+- [Behavior specs](behavior-specs.md) The specs a mutant has to trip.
+</div>

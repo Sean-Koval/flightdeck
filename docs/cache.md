@@ -55,5 +55,7 @@ an issue and exits 1.
 
 ## Next
 
-- [Local runs](local.md): Docker trials on this machine, for fixtures and CI.
-- [Reports](reports.md): the verdict the cached trials feed.
+<div class="af-next" markdown>
+- [Local runs](local.md) Docker trials on this machine, for fixtures and CI.
+- [Reports](reports.md) The verdict the cached trials feed.
+</div>

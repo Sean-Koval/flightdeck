@@ -78,7 +78,9 @@ Each feature's status has its own page: [What's shipped](status.md).
 
 ## Next
 
-- [Getting started](getting-started.md): the words in use, on the fixture experiment.
-- [Reports](reports.md#pre-registration): the verdict rule in full.
-- [Statistics](statistics.md): pp, CI, margin and the paired bootstrap, with the numbers.
-- [Contracts](contracts.md): what each term maps to in hangar's interfaces and the data plane.
+<div class="af-next" markdown>
+- [Getting started](getting-started.md) The words in use, on the fixture experiment.
+- [Reports](reports.md#pre-registration) The verdict rule in full.
+- [Statistics](statistics.md) pp, CI, margin and the paired bootstrap, with the numbers.
+- [Contracts](contracts.md) What each term maps to in hangar's interfaces and the data plane.
+</div>

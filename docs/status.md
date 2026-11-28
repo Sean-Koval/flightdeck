@@ -25,6 +25,8 @@ Every command and flag is in the [CLI reference](cli.md). What flightdeck reads,
 
 ## Next
 
-- [Getting started](getting-started.md): the shipped path, in six commands on the fixture.
-- [Concepts](concepts.md): the vocabulary these features use.
-- [Decisions](decisions/index.md): why flightdeck is this small, and where its boundary is.
+<div class="af-next" markdown>
+- [Getting started](getting-started.md) The shipped path, in six commands on the fixture.
+- [Concepts](concepts.md) The vocabulary these features use.
+- [Decisions](decisions/index.md) Why flightdeck is this small, and where its boundary is.
+</div>

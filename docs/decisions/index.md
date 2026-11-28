@@ -51,5 +51,7 @@ predicates, which flightdeck runs nightly ([ADR checks](../adr-checks.md)).
 
 ## Next
 
-- [0001: the boundary with hangar](0001-boundary-with-hangar.md): the record every other page cites.
-- [What's shipped](../status.md): what these decisions have produced so far.
+<div class="af-next" markdown>
+- [0001: the boundary with hangar](0001-boundary-with-hangar.md) The record every other page cites.
+- [What's shipped](../status.md) What these decisions have produced so far.
+</div>

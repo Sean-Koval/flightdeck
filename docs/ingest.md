@@ -75,6 +75,8 @@ operator's environment.
 
 ## Next
 
-- [Data plane](data-plane.md): the tables these rows land in.
-- [The compactor](compactor.md): the nightly path from hangar's outbox.
-- [Statistics](statistics.md): what reads the trials once they are in.
+<div class="af-next" markdown>
+- [Data plane](data-plane.md) The tables these rows land in.
+- [The compactor](compactor.md) The nightly path from hangar's outbox.
+- [Statistics](statistics.md) What reads the trials once they are in.
+</div>

@@ -65,5 +65,7 @@ ADR 0007 remains Proposed. The KAN-31 cost-primary decision gate and EvolveIPI p
 
 ## Next
 
-- [The plan for this slice](process-integrity-plan.md): its scope and review focus.
-- [Decisions](../decisions/index.md): the records this research feeds.
+<div class="af-next" markdown>
+- [The plan for this slice](process-integrity-plan.md) Its scope and review focus.
+- [Decisions](../decisions/index.md) The records this research feeds.
+</div>

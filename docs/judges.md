@@ -88,7 +88,9 @@ Label drift is visible because every stored label carries its rubric version and
 
 ## Next
 
-- [Statistics](statistics.md#ppi): prediction-powered inference, and Cohen's κ.
-- [Knowledge evals](knowledge-evals.md): the citation judge, calibrated this way.
-- [Behavior specs](behavior-specs.md): predicates, for what a judge should not be asked.
-- [Reports](reports.md#pre-registration): a decision that names a rubric.
+<div class="af-next" markdown>
+- [Statistics](statistics.md#ppi) Prediction-powered inference, and Cohen's κ.
+- [Knowledge evals](knowledge-evals.md) The citation judge, calibrated this way.
+- [Behavior specs](behavior-specs.md) Predicates, for what a judge should not be asked.
+- [Reports](reports.md#pre-registration) A decision that names a rubric.
+</div>

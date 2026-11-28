@@ -29,5 +29,7 @@ The EvolveIPI permission check and combined KAN-175/KAN-176 preflight remain sep
 
 ## Next
 
-- [What the check establishes](process-integrity.md): the defects reproduced, and the limits.
-- [Decisions](../decisions/index.md): the records this research feeds.
+<div class="af-next" markdown>
+- [What the check establishes](process-integrity.md) The defects reproduced, and the limits.
+- [Decisions](../decisions/index.md) The records this research feeds.
+</div>

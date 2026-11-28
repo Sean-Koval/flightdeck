@@ -99,7 +99,9 @@ baselines are scored.
 
 ## Next
 
-- [Holdouts](holdouts.md): the custody rules the gold set borrows, and the canary scan.
-- [Judges](judges.md): the calibrated rubric that will replace the two human raters.
-- [Statistics](statistics.md): Wilson intervals and the paired bootstrap.
-- [Running experiments](runners.md): how the repo-search arm runs as trials.
+<div class="af-next" markdown>
+- [Holdouts](holdouts.md) The custody rules the gold set borrows, and the canary scan.
+- [Judges](judges.md) The calibrated rubric that will replace the two human raters.
+- [Statistics](statistics.md) Wilson intervals and the paired bootstrap.
+- [Running experiments](runners.md) How the repo-search arm runs as trials.
+</div>

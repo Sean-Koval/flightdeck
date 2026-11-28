@@ -70,6 +70,8 @@ commits counts the test first, unless its command commits first.
 
 ## Next
 
-- [Tasks](tasks.md): the task directories a local run builds and grades.
-- [Behavior specs](behavior-specs.md): the specs that read a local run's trace.
-- [Running experiments](runners.md): the hangar backend, for team tasks and model trials.
+<div class="af-next" markdown>
+- [Tasks](tasks.md) The task directories a local run builds and grades.
+- [Behavior specs](behavior-specs.md) The specs that read a local run's trace.
+- [Running experiments](runners.md) The hangar backend, for team tasks and model trials.
+</div>

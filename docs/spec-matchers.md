@@ -66,5 +66,7 @@ Steers recorded before hangar#162 have no seq and the class `unclassified`. Anal
 
 ## Next
 
-- [Trusted tests and anti-gaming](spec-trust.md): which test runs count.
-- [ADR checks and the nightly runner](adr-checks.md): running specs every night.
+<div class="af-next" markdown>
+- [Trusted tests and anti-gaming](spec-trust.md) Which test runs count.
+- [ADR checks and the nightly runner](adr-checks.md) Running specs every night.
+</div>

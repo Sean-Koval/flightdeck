@@ -76,5 +76,7 @@ Raw tables keep both copies. Missing spans, forged evidence and unmarked clippin
 
 ## Next
 
-- [Label gold sets](label-gold-sets.md): how often labels are right.
-- [Tasks](task-fixtures.md#the-semver-smoke-task): the semver task.
+<div class="af-next" markdown>
+- [Label gold sets](label-gold-sets.md) How often labels are right.
+- [Tasks](task-fixtures.md#the-semver-smoke-task) The semver task.
+</div>

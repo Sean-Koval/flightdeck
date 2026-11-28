@@ -101,6 +101,8 @@ The `flightdeck bench` commands (KAN-191) wait on a scope and line-budget decisi
 
 ## Next
 
-- [Tasks](tasks.md): the task format, digests and hangar's limits.
-- [Running experiments](runners.md): suite files, backends and collecting.
-- [Statistics](statistics.md): what a set of this size can and cannot show.
+<div class="af-next" markdown>
+- [Tasks](tasks.md) The task format, digests and hangar's limits.
+- [Running experiments](runners.md) Suite files, backends and collecting.
+- [Statistics](statistics.md) What a set of this size can and cannot show.
+</div>

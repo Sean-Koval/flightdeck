@@ -56,5 +56,7 @@ Changing a check's policy is an edit that requires review. The policy is opt-in;
 
 ## Next
 
-- [Behavior specs](behavior-specs.md): results, units and the legacy behavior.
-- [ADR checks and the nightly runner](adr-checks.md): where specs run every night.
+<div class="af-next" markdown>
+- [Behavior specs](behavior-specs.md) Results, units and the legacy behavior.
+- [ADR checks and the nightly runner](adr-checks.md) Where specs run every night.
+</div>

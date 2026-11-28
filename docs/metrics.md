@@ -145,6 +145,8 @@ and `revert`, but the revert view still reads `prs`.
 
 ## Next
 
-- [Data plane](data-plane.md#flightdeckweeklyv1): the `flightdeck.weekly/v1` files this command writes.
-- [Statistics](statistics.md#functions): the Wilson interval on every rate.
-- [Contracts](contracts.md): the `runs`, `job_events` and `prs` columns.
+<div class="af-next" markdown>
+- [Data plane](data-plane.md#flightdeckweeklyv1) The `flightdeck.weekly/v1` files this command writes.
+- [Statistics](statistics.md#functions) The Wilson interval on every rate.
+- [Contracts](contracts.md) The `runs`, `job_events` and `prs` columns.
+</div>

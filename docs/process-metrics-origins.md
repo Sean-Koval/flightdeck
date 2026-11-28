@@ -19,5 +19,7 @@ harness comparison. That kit parsed pi and Antigravity logs; hangar's trace expo
 
 ## Next
 
-- [Process metrics](process-metrics.md): the views and their columns.
-- [Label gold sets](label-gold-sets.md): how often labels are right.
+<div class="af-next" markdown>
+- [Process metrics](process-metrics.md) The views and their columns.
+- [Label gold sets](label-gold-sets.md) How often labels are right.
+</div>

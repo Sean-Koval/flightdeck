@@ -133,7 +133,9 @@ Code under test still runs inside the test process and can lie through it. hanga
 
 ## Next
 
-- [Running experiments](runners.md): the suite file that names tasks, and the local backend that runs them.
-- [Holdouts](holdouts.md): tasks written blind and sealed, with `sealed = true`.
-- [Behavior specs](behavior-specs.md): the specs an import writes beside the tasks.
-- [Concepts](concepts.md): check against grader, task against trial.
+<div class="af-next" markdown>
+- [Running experiments](runners.md) The suite file that names tasks, and the local backend that runs them.
+- [Holdouts](holdouts.md) Tasks written blind and sealed, with `sealed = true`.
+- [Behavior specs](behavior-specs.md) The specs an import writes beside the tasks.
+- [Concepts](concepts.md) Check against grader, task against trial.
+</div>

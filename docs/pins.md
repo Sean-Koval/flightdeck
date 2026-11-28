@@ -55,5 +55,7 @@ authors:              # per-author monthly sub-caps; with any set, runs must nam
 
 ## Next
 
-- [The trial cache](cache.md): reuse trials whose inputs haven't changed.
-- [Running experiments](runners.md): the commands that plan and submit.
+<div class="af-next" markdown>
+- [The trial cache](cache.md) Reuse trials whose inputs haven't changed.
+- [Running experiments](runners.md) The commands that plan and submit.
+</div>
