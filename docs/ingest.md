@@ -59,6 +59,10 @@ An experiment owns its trials' jobs, so a trial is stored once, the experiment's
 Ingesting a job the data plane holds as a trial, or a session of that job, writes nothing and says so on stderr.
 Ingesting the experiment takes those jobs' and sessions' rows out of their parts.
 
+The [compactor](compactor.md#ingests-copies)'s `part-0` outranks job and session parts. Ingesting a job or session
+skips the runs `part-0` already holds, read from the outbox's `run.json`, and writes the rest. A compaction takes
+its runs out of job and session parts, so either order stores a run once.
+
 ## Validation
 
 The index and manifests are checked against hangar's `experiment.schema.json` and `manifest.schema.json`. Those are

@@ -148,12 +148,12 @@ def read_trace_file(trace: Path, manifests: list[Path]) -> tuple[list, Tables]:
 
 def write_unit(tables: Tables, out: str, unit: str, *legacy: str) -> dict[str, int] | None:
     """Merge one unit's rows into `out`, replacing rows of a re-ingested `run_id` in its part and `legacy` ones'. Work
-    stored as two units is kept once, by `rank`: an experiment's copy (it owns its trials' jobs) over a job's (richer
-    rows) over a session's. A unit takes such rows out of lower parts and skips those a higher one holds; a job or
-    session an experiment holds is skipped whole, with a notice (None: nothing written)."""
-    kind, rank = unit.partition("-")[0], {"session": 0, "job": 1, "experiment": 2}  # who keeps work stored twice
-    files = [str(p) for k in rank if kind in rank and k != kind for name in tables  # an experiment's runs: its jobs
-             if name == "runs" or k != "experiment" for p in Path(out).glob(f"{name}/dt=*/part-{k}-*.parquet")]
+    stored twice is kept once, by `rank`: the compactor's `part-0` (the outbox's copy), an experiment's (it owns its
+    trials' jobs), a job's (richer rows), a session's. A unit takes such rows out of lower parts and skips those a
+    higher one holds; a job or session an experiment holds is skipped whole, with a notice (None: nothing written)."""
+    kind, rank = unit.partition("-")[0], {"session": 0, "job": 1, "experiment": 2, "0": 3}  # which copy is kept
+    files = [str(p) for k in rank if kind in rank and k != kind for name in tables  # part-0, experiments: runs only
+             if name == "runs" or rank[k] < 2 for p in Path(out).glob(f"{name}/dt=*/part-{k}*.parquet")]
     sql = "select distinct filename, run_id, job_id from read_parquet(?, filename = true, union_by_name = true)"
     found = {(Path(f).stem, r, j) for f, r, j in duckdb.connect().execute(sql, [files]).fetchall()} if files else set()
     jobs = {r.get("job_id") for rows in tables.values() for r in rows} - {None}  # the hangar jobs its rows are of
