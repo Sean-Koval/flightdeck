@@ -55,6 +55,10 @@ session skips the runs a job part already holds.
 The job's copy wins because its rows are richer: its state, verify result, PR and after-turn checks. Re-ingest the
 job to refresh a turn it caught while running. Experiment and local run-set parts are left alone.
 
+An experiment owns its trials' jobs, so a trial is stored once, the experiment's copy with its grade and trial key.
+Ingesting a job the data plane holds as a trial, or a session of that job, writes nothing and says so on stderr.
+Ingesting the experiment takes those jobs' and sessions' rows out of their parts.
+
 ## Validation
 
 The index and manifests are checked against hangar's `experiment.schema.json` and `manifest.schema.json`. Those are

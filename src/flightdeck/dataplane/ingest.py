@@ -4,7 +4,7 @@ job's or session's trace over REST or from a saved file, into the local `flightd
 REST ingest first writes the same files `hangar experiment export` writes, streamed to `<out>/raw/<id>/`, then reads
 them like an export, so both paths produce identical rows and nothing large is held in memory. Each ingest unit (an
 experiment, a job, a session) owns one Parquet part per table and day; re-ingesting replaces its rows by `run_id`, so
-it adds no duplicates, and a job's run ingested with its session too is stored once (`write_unit`).
+it adds no duplicates, and work ingested as two units (a job and its session, a trial and its job) is stored once.
 """
 
 from __future__ import annotations
@@ -48,12 +48,11 @@ def _get(base: str, path: str, token: str | None, dest: Path | None = None, miss
             with dest.open("wb") as f:
                 shutil.copyfileobj(resp, f)
     except urllib.error.HTTPError as e:
-        if e.code == 404 and missing:
-            return None
-        if e.code == 404:
+        if e.code != 404:
+            raise
+        if not missing:
             raise NotFound(f"{path}: not found, or not visible to this token (a member token sees only its "
                            "owner's records)") from None
-        raise
 
 
 def fetch_experiment(exp_id: str, base: str, token: str | None, dest: Path) -> Path:
@@ -147,18 +146,24 @@ def read_trace_file(trace: Path, manifests: list[Path]) -> tuple[list, Tables]:
         flatten.flatten_trace(doc), [(json.loads(p.read_text(encoding="utf-8")), str(p)) for p in manifests])
 
 
-def write_unit(tables: Tables, out: str, unit: str, *legacy: str) -> dict[str, int]:
-    """Merge one unit's rows into `out`, replacing rows of a re-ingested `run_id` in its part and `legacy` ones'. A run
-    is kept once: a job takes its runs out of session parts, and a session skips those a job holds (richer rows)."""
-    other = {"session": "part-job-", "job": "part-session-"}.get(unit.partition("-")[0])  # a run is stored once
-    files = [str(p) for name in tables for p in Path(out).glob(f"{name}/dt=*/{other}*.parquet")] if other else []
-    query = "select distinct parse_filename(filename, true), run_id from read_parquet(?, filename = true)"
-    found = set(duckdb.connect().execute(query, [files]).fetchall()) if files else set()  # (part, run_id): one scan
-    ids = {r["run_id"] for rows in tables.values() for r in rows}  # every table's: a run's rows move together
-    held = {r for p, r in found if p.startswith("part-job-")}  # a session skips a job's runs
-    tables = {name: [r for r in rows if r["run_id"] not in held] for name, rows in tables.items()}
+def write_unit(tables: Tables, out: str, unit: str, *legacy: str) -> dict[str, int] | None:
+    """Merge one unit's rows into `out`, replacing rows of a re-ingested `run_id` in its part and `legacy` ones'. Work
+    stored as two units is kept once, by `rank`: an experiment's copy (it owns its trials' jobs) over a job's (richer
+    rows) over a session's. A unit takes such rows out of lower parts and skips those a higher one holds; a job or
+    session an experiment holds is skipped whole, with a notice (None: nothing written)."""
+    kind, rank = unit.partition("-")[0], {"session": 0, "job": 1, "experiment": 2}  # who keeps work stored twice
+    files = [str(p) for k in rank if kind in rank and k != kind for name in tables  # an experiment's runs: its jobs
+             if name == "runs" or k != "experiment" for p in Path(out).glob(f"{name}/dt=*/part-{k}-*.parquet")]
+    sql = "select distinct filename, run_id, job_id from read_parquet(?, filename = true, union_by_name = true)"
+    found = {(Path(f).stem, r, j) for f, r, j in duckdb.connect().execute(sql, [files]).fetchall()} if files else set()
+    jobs = {r.get("job_id") for rows in tables.values() for r in rows} - {None}  # the hangar jobs its rows are of
+    if trial := min((r for p, r, j in found if j in jobs and p.startswith("part-experiment-")), default=None):
+        return typer.secho(f"{unit}: skipped, experiment trial {trial} holds its job -> {out}", fg="yellow", err=True)
+    drop = {r for p, r, j in found if rank[p.split("-")[1]] > rank[kind] or (j in jobs and kind == "experiment")}
+    ids = drop | {r["run_id"] for rows in tables.values() for r in rows}  # every table's: a run's rows move together
+    tables = {name: [r for r in rows if r["run_id"] not in drop] for name, rows in tables.items()}
     parts = ["part-" + re.sub(r"[^A-Za-z0-9._-]", "_", u) for u in (unit, *legacy)]
-    parts += sorted({p for p, r in found if r in ids and p.startswith("part-session-")})  # read whole: they lose rows
+    parts += sorted({p for p, r, _ in found if r in ids and rank[p.split("-")[1]] < rank[kind]})  # they lose rows
     for name, rows in tables.items():
         for i, part in enumerate(dict.fromkeys(parts)):  # another part keeps its other rows; with none, its files go
             old = schema.read_part(name, out, part)
@@ -182,8 +187,8 @@ def _run(out: str, load: Any, hangar: str | None = "", *legacy: str) -> None:
         raise typer.BadParameter("pass --hangar or set HANGAR_URL")
     out = os.path.expanduser(out)
     units, tables = load(hangar, os.environ.get("HANGAR_TOKEN"))
-    counts = write_unit(tables, out, *units, *legacy)
-    typer.echo(f"{units[0]}: " + ", ".join(f"{n} {t}" for t, n in counts.items()) + f" -> {out}")
+    if (counts := write_unit(tables, out, *units, *legacy)) is not None:  # None: skipped, and said why
+        typer.echo(f"{units[0]}: " + ", ".join(f"{n} {t}" for t, n in counts.items()) + f" -> {out}")
 
 
 @app.command("export")

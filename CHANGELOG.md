@@ -6,6 +6,9 @@ checklist ([agent-factory: Releasing](https://sean-koval.github.io/agent-factory
 
 ## Unreleased
 
+- **Ingest:** an experiment owns its trials' jobs. `ingest job`, `ingest session` or `ingest file` of a trial's
+  job, or of a session of it, skips it with a one-line notice. `ingest experiment` and `ingest export` take such jobs'
+  and sessions' rows out of their parts, so either order counts the trial once ([Ingest](https://sean-koval.github.io/flightdeck/ingest/#idempotent), KAN-634).
 - **Ingest:** `ingest job` and `ingest session` check other units' parts by their `run_id` column alone, in one
   scan. A job reads and rewrites only the session parts that hold its runs. On a synthetic plane of 500 units over
   30 days, each write takes about 0.3 s instead of 4 to 5 s (KAN-633).

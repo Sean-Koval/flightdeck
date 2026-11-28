@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Time one `ingest job` and one `ingest session` write (`write_unit`) into a large synthetic data plane (KAN-633).
+"""Time one `ingest job`, `ingest session` and `ingest experiment` write (`write_unit`) into a large synthetic data
+plane (KAN-633, KAN-634).
 
 The plane holds UNITS units, half jobs and half sessions, spread over DAYS days, plus one experiment part a day. Each
 unit has RUNS runs copied from the synthetic fixture traces in `tests/fixtures/hangar/` (ADR-0002), with SPANS times
 their spans and events. Parts are written with flightdeck's own writer (`schema.write_partitioned`), and no run sits in
 two parts, as `write_unit` leaves a plane. One session part holds the runs of the job the bench then ingests, so that
-job's write takes them out of it; the bench's session overlaps no job. Each case starts from a fresh copy of the plane
-and only the `write_unit` call is timed; the median of REPEAT runs is printed.
+job's write takes them out of it; the bench's session overlaps no job. The bench's experiment has one trial run as
+the job of unit 1, so its write takes that job's part out. Each case starts from a fresh copy of the plane and only
+the `write_unit` call is timed; the median of REPEAT runs is printed.
 
     python scripts/bench_ingest.py [--units 500] [--days 30] [--runs 3] [--spans 20] [--repeat 5]
 """
@@ -29,14 +31,16 @@ from flightdeck.dataplane.ingest import Tables, read_trace_file, write_unit
 FIX = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "hangar"
 
 
-def unit_rows(base: Tables, tag: str, day: str, runs: int, spans: int) -> Tables:
-    """`runs` copies of a fixture unit's rows on `day`, run ids `<tag>-<n>`, each span and event `spans` times."""
+def unit_rows(base: Tables, tag: str, day: str, runs: int, spans: int, job: str | None = None) -> Tables:
+    """`runs` copies of a fixture unit's rows on `day`, run ids `<tag>-<n>`, each span and event `spans` times. Rows
+    of a hangar job are of job `job`, by default `tag`."""
     out: Tables = {name: [] for name in base}
     for n in range(runs):
         for name, rows in base.items():
             times = spans if name in ("spans", "events") else 1
             out[name] += [{**copy.deepcopy(r), "run_id": f"{tag}-{n}", "dt": day}
                           | ({"span_id": f"{r['span_id']}{k:04d}"} if "span_id" in r else {})
+                          | ({"job_id": job or tag} if r.get("job_id") else {})
                           for r in rows for k in range(times)]
     return out
 
@@ -80,7 +84,9 @@ def main(argv: list[str] | None = None) -> int:
     day = str(date(2026, 10, 1) + timedelta(days=a.days - 1))
     cases = {"ingest job": (unit_rows(job, "run-job-main", day, a.runs, a.spans), ("job-bench",)),
              "ingest session": (unit_rows(session, "run-new-session", day, a.runs, a.spans),
-                                ("session-ses-bench", "session-bench"))}
+                                ("session-ses-bench", "session-bench")),
+             "ingest experiment": (unit_rows(job, "run-exp-new", day, a.runs, a.spans, "run-job-1"),
+                                   ("experiment-bench",))}
     with tempfile.TemporaryDirectory() as tmp:
         plane = Path(tmp) / "plane"
         build(plane, a.units, a.days, a.runs, a.spans, job, session)
@@ -89,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
               f"{sum(f.stat().st_size for f in files) / 1e6:.1f} MB")
         for what, (tables, units) in cases.items():
             took = timed(plane, tables, units, a.repeat)
-            print(f"{what:<15} median {statistics.median(took):.3f}s  (" + ", ".join(f"{t:.3f}" for t in took) + ")")
+            print(f"{what:<18} median {statistics.median(took):.3f}s  (" + ", ".join(f"{t:.3f}" for t in took) + ")")
     return 0
 
 

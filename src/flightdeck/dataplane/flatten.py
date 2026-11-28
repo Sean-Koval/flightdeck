@@ -50,14 +50,9 @@ def scrub(v: Any) -> Any:
 
 def otlp_value(v: dict[str, Any]) -> Any:
     """One OTLP/JSON AnyValue as a Python value."""
-    if "stringValue" in v:
-        return v["stringValue"]
-    if "intValue" in v:
-        return int(v["intValue"])
-    if "doubleValue" in v:
-        return float(v["doubleValue"])
-    if "boolValue" in v:
-        return bool(v["boolValue"])
+    for key, cast in (("stringValue", str), ("intValue", int), ("doubleValue", float), ("boolValue", bool)):
+        if key in v:
+            return cast(v[key])
     if "arrayValue" in v:
         return [otlp_value(x) for x in v["arrayValue"].get("values", [])]
     if "kvlistValue" in v:
