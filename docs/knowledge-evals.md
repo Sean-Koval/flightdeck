@@ -93,9 +93,8 @@ Link the report from [#21](https://github.com/Sean-Koval/flightdeck/issues/21) a
 baselines are scored.
 
 !!! note "Status"
-    Code merged ([#54](https://github.com/Sean-Koval/flightdeck/pull/54)). Issue
-    [#21](https://github.com/Sean-Koval/flightdeck/issues/21) stays open until the 40 questions are written, sealed
-    and both baselines scored once in the private data repository.
+    The code is merged. It counts as shipped once the 40 questions are written, sealed and both baselines scored
+    once in the private data repository. [What's shipped](status.md) tracks it.
 
 ## Next
 

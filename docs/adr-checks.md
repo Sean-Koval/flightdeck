@@ -90,9 +90,8 @@ A GitHub Action in the team repo runs it on PRs that touch `docs/decisions/` or 
 then require a second reviewer for `checks:loosened` and `checks:removed`. That is the hangar or ai-dlc side.
 
 !!! note "Status"
-    Code merged ([#41](https://github.com/Sean-Koval/flightdeck/pull/41)). Issue
-    [#15](https://github.com/Sean-Koval/flightdeck/issues/15) stays open until one real team ADR carries a `checks:`
-    block and the nightly run is scheduled in the private data repository.
+    The code is merged. It counts as shipped once one real team ADR carries a `checks:` block and the nightly run is
+    scheduled in the private data repository. [What's shipped](status.md) tracks it.
 
 ## Next
 
