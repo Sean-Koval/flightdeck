@@ -29,3 +29,8 @@ own ADR. A UI, a server or a database stays out of v0 regardless of room.
 
 - The budget check passes with the v0 PRs merged, with about 300 lines left for #5 and #6.
 - If #5 and #6 don't fit in what remains, that is the signal to cut, not to raise the budget again.
+
+<div class="af-next" markdown>
+- [Decisions](index.md) Every record, by theme.
+- [0004: The local runner's budget](0004-local-runner-budget.md) The next record on the line budget.
+</div>

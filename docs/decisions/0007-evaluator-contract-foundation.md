@@ -68,3 +68,8 @@ is never permission to execute, train, deploy, modify a live harness, or promote
 
 An independent reviewer must review this ADR before acceptance, per CONTRIBUTING.md. The proposal remains Proposed
 until that review is incorporated; the bounded implementation exception and broader runtime acceptance are separate.
+
+<div class="af-next" markdown>
+- [Decisions](index.md) Every record, by theme.
+- [0003: The v0 line budget](0003-line-budget.md) The first record on the line budget.
+</div>

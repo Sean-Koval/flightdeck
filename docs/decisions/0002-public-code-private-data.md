@@ -39,3 +39,8 @@ Choose C.
   team's code lives.
 - If the repo must start private for policy reasons, everything here still applies; flip it public once this split is
   in place.
+
+<div class="af-next" markdown>
+- [Decisions](index.md) Every record, by theme.
+- [0006: Holdout custody](0006-holdout-custody.md) The next record on boundary and custody.
+</div>

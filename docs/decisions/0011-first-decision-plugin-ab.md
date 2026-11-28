@@ -78,3 +78,7 @@ Against team-harness main `a188004`: 3 failures and 2 warnings, each a decision 
 - flightdeck's v0 exit (KAN-87) closes on this ADR's verdict, whatever it is.
 - If the result is "no decision", rerun once regression-v1 (KAN-88) brings the suite to 40 tasks or more.
 - The suite belongs in a private data repository (ADR 0002). It is public today, so trials need restricted egress.
+
+<div class="af-next" markdown>
+- [Decisions](index.md) Every record, by theme.
+</div>

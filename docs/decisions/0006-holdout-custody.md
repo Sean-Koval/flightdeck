@@ -60,3 +60,8 @@ seen.
   promote without one; #20 is such a case.
 - Rule 6's grader isolation is not met on GKE (hangar `docs/security.md`, `trust: best_effort`). Until hangar#152
   closes, sealed sets are scored on a Docker or single-VM hangar.
+
+<div class="af-next" markdown>
+- [Decisions](index.md) Every record, by theme.
+- [0007: Evaluator evidence contract](0007-evaluator-contract-foundation.md) The next record on boundary and custody.
+</div>

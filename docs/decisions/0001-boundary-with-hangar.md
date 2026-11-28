@@ -50,3 +50,8 @@ under `src/flightdeck/runners/local` or `ported/`.
   `infra_error`, grader digests) are nullable columns until hangar emits them.
 - This supersedes the earlier panel papers' "clean room" framing: every project is work tooling, and the boundary is
   architectural, not legal.
+
+<div class="af-next" markdown>
+- [Decisions](index.md) Every record, by theme.
+- [0002: Public code, private data](0002-public-code-private-data.md) The next record on boundary and custody.
+</div>
