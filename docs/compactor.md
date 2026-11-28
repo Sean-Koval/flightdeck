@@ -42,7 +42,10 @@ wins: writing a date takes its runs out of ingest's `part-job-*` and `part-sessi
 scan of those parts' `run_id` column, through the same filesystem as `--out`, finds the files to rewrite.
 
 The job's own rows (`run_id` = the job id: its root span and events) stay in ingest's part. The outbox has no copy
-of them. A plane that held both copies before this rule is cleaned by `--rebuild` of the dates, or by re-ingesting.
+of them. Its after-turn test runs are the exception: `tests.json` has them too. So a compaction also takes the
+`test_cases` rows whose `test_run_id` it wrote out of those parts. A row without a `test_run_id` stays.
+
+A plane that held both copies before this rule is cleaned by `--rebuild` of the dates, or by re-ingesting.
 
 Experiment and run-set parts are left alone. A trial also ingested with `ingest experiment` is still stored twice,
 under hangar's run id and under the trial's.

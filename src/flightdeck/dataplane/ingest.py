@@ -81,8 +81,7 @@ def _validator(name: str) -> Any:
 
 def validate(doc: dict, name: str, what: str) -> None:
     """Warn (never fail) when a document doesn't match the vendored hangar schema; the flatteners keep what they can."""
-    errors = sorted(_validator(name).iter_errors(doc), key=str)
-    if errors:
+    if errors := sorted(_validator(name).iter_errors(doc), key=str):
         pin = _vendored("SOURCE.json")["commit"][:12]
         typer.secho(f"warning: {what} does not match hangar {name} (vendored at {pin}): {errors[0].message} "
                     f"(+{len(errors) - 1} more)", fg="yellow", err=True)
@@ -156,12 +155,15 @@ def write_unit(tables: Tables, out: str, unit: str, *legacy: str) -> dict[str, i
              if name == "runs" or rank[k] < 2 for p in Path(out).glob(f"{name}/dt=*/part-{k}*.parquet")]
     sql = "select distinct filename, run_id, job_id from read_parquet(?, filename = true, union_by_name = true)"
     found = {(Path(f).stem, r, j) for f, r, j in duckdb.connect().execute(sql, [files]).fetchall()} if files else set()
+    zero = [str(p) for p in Path(out).glob("test_cases/dt=*/part-0.parquet") if rank.get(kind, 2) < 2]  # its test runs
+    held = {t for (t,) in duckdb.read_parquet(zero).project("test_run_id").fetchall()} - {None} if zero else set()
     jobs = {r.get("job_id") for rows in tables.values() for r in rows} - {None}  # the hangar jobs its rows are of
     if trial := min((r for p, r, j in found if j in jobs and p.startswith("part-experiment-")), default=None):
         return typer.secho(f"{unit}: skipped, experiment trial {trial} holds its job -> {out}", fg="yellow", err=True)
     drop = {r for p, r, j in found if rank[p.split("-")[1]] > rank[kind] or (j in jobs and kind == "experiment")}
     ids = drop | {r["run_id"] for rows in tables.values() for r in rows}  # every table's: a run's rows move together
-    tables = {name: [r for r in rows if r["run_id"] not in drop] for name, rows in tables.items()}
+    tables = {name: [r for r in rows if r["run_id"] not in drop and r.get("test_run_id") not in held]
+              for name, rows in tables.items()}
     parts = ["part-" + re.sub(r"[^A-Za-z0-9._-]", "_", u) for u in (unit, *legacy)]
     parts += sorted({p for p, r, _ in found if r in ids and rank[p.split("-")[1]] < rank[kind]})  # they lose rows
     for name, rows in tables.items():

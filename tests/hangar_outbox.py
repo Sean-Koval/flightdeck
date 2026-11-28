@@ -60,16 +60,17 @@ def run_doc(session: str, run_id: str, day: str, **kw: Any) -> dict:
 
 
 def write_run(root: Path, day: str, session: str, run_id: str, complete: bool = True, grade: bool = False,
-              **kw: Any) -> Path:
-    """One run directory; without `complete` its run.json (the completion marker) is left out."""
+              test_run_id: str = "tr1", **kw: Any) -> Path:
+    """One run directory; without `complete` its run.json (the completion marker) is left out. `tests.json` holds one
+    trusted test run, `test_run_id` (its `hangar.test.run.id`)."""
     d = root / "v1" / "runs" / day / f"{session}.{run_id}"
     d.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((FIX / "manifest_turn.json").read_text(encoding="utf-8"))
     (d / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     (d / "trace.otlp.json").write_text(json.dumps(trace(session, run_id, ts(day, 11), kw.get("steers") is not None)))
     test_run = {"name": "test.run", "timeUnixNano": str(int(ts(day, 11) * 1e9) + 5),
-                "attributes": kv({"hangar.test.run.id": "tr1", "test.suite.name": "pytest", "hangar.test.total": 3,
-                                  "hangar.test.passed": 3, "hangar.test.run.trusted": True})}
+                "attributes": kv({"hangar.test.run.id": test_run_id, "test.suite.name": "pytest",
+                                  "hangar.test.total": 3, "hangar.test.passed": 3, "hangar.test.run.trusted": True})}
     tests = {"schema": "hangar.tests/v1", "run_id": run_id, "session_id": session, "runs": [], "events": [test_run]}
     (d / "tests.json").write_text(json.dumps(tests), encoding="utf-8")
     (d / "patch.diff").write_text("diff --git a/x b/x\n", encoding="utf-8")

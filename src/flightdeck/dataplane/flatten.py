@@ -246,27 +246,25 @@ def flatten_experiment(index: dict[str, Any]) -> dict[str, list[Row]]:
         day = _dt(t.get("finished_at") or t.get("started_at") or index.get("created_at"))
         v, task, usage = variants.get(t["variant"]) or {}, tasks.get(t["task"]) or {}, t.get("usage") or {}
         verify = t.get("verify") or {}
-        runs.append(
-            {
-                "run_id": rid, "source": "experiment", "dt": day, "job_id": t.get("job"),
-                "session_id": t.get("session"), "experiment_id": exp_id, "trial_key": t["key"], "task_id": t["task"],
-                "variant": t["variant"], "trial": t["trial"], "person": index.get("person"), "repo": task.get("repo"),
-                "variant_description": v.get("description"),
-                "environment": v.get("environment"), "harness": v.get("harness"),
-                "harness_version": v.get("harness_version"), "model_id": usage.get("model") or v.get("model"),
-                "outcome": t.get("outcome"), "reason": t.get("reason"), "outcome_class": t.get("outcome_class"),
-                "infra_reason": t.get("infra_reason"), "excluded": t.get("excluded"), "attempt": t.get("attempt"),
-                "config_digest": t.get("config_digest"),
-                "harness_digest": t.get("harness_digest"), "environment_digest": t.get("environment_digest"),
-                "manifest_digest": next((m for m in t.get("manifests") or [] if m), None),
-                "base_sha": task.get("base_sha"), "cost_usd": usage.get("cost_usd"),
-                "input_tokens": usage.get("input_tokens"), "output_tokens": usage.get("output_tokens"),
-                "cache_read_tokens": usage.get("cache_read_tokens"), "started_at": _ts(t.get("started_at")),
-                "finished_at": _ts(t.get("finished_at")), "verify_passed": verify.get("passed"),
-                "drift": t.get("drift") or [], "task_invalid": t.get("task_invalid"),
-                "contaminated": t.get("contaminated"), "grade_trust": t.get("trust"),
-            }
-        )
+        runs.append({
+            "run_id": rid, "source": "experiment", "dt": day, "job_id": t.get("job"),
+            "session_id": t.get("session"), "experiment_id": exp_id, "trial_key": t["key"], "task_id": t["task"],
+            "variant": t["variant"], "trial": t["trial"], "person": index.get("person"), "repo": task.get("repo"),
+            "variant_description": v.get("description"),
+            "environment": v.get("environment"), "harness": v.get("harness"),
+            "harness_version": v.get("harness_version"), "model_id": usage.get("model") or v.get("model"),
+            "outcome": t.get("outcome"), "reason": t.get("reason"), "outcome_class": t.get("outcome_class"),
+            "infra_reason": t.get("infra_reason"), "excluded": t.get("excluded"), "attempt": t.get("attempt"),
+            "config_digest": t.get("config_digest"),
+            "harness_digest": t.get("harness_digest"), "environment_digest": t.get("environment_digest"),
+            "manifest_digest": next((m for m in t.get("manifests") or [] if m), None),
+            "base_sha": task.get("base_sha"), "cost_usd": usage.get("cost_usd"),
+            "input_tokens": usage.get("input_tokens"), "output_tokens": usage.get("output_tokens"),
+            "cache_read_tokens": usage.get("cache_read_tokens"), "started_at": _ts(t.get("started_at")),
+            "finished_at": _ts(t.get("finished_at")), "verify_passed": verify.get("passed"),
+            "drift": t.get("drift") or [], "task_invalid": t.get("task_invalid"),
+            "contaminated": t.get("contaminated"), "grade_trust": t.get("trust"),
+        })
         if (g := t.get("grade")) is not None:
             grades.append(grade_row(g, exp_id, t["key"], run_id=rid, source="experiment", dt=day))
     return {"runs": runs, "grades": grades}
