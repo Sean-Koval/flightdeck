@@ -398,3 +398,37 @@ def test_a_job_that_is_no_trial_is_stored_beside_an_experiment(tmp_path: Path, t
     con = connect(str(plane))
     assert con.sql("select source, count(*) from runs group by 1 order by 1").fetchall() == [
         ("experiment", len(json.loads((trial_export / "index.json").read_text())["trials"])), ("job", 1)]
+
+
+# --- KAN-635 -----------------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("unit", ["job", "session"])
+def test_a_run_in_the_outbox_and_ingested_is_stored_once_the_compactor_s(tmp_path: Path, unit: str) -> None:
+    """The compactor's copy wins in either order: its `part-0` holds the run's rows in every table. The rows of the
+    job itself (`run_id` = job id), which the outbox has no copy of, stay in ingest's part, as does another session."""
+    src, day, manifest = tmp_path / "outbox", "2026-11-03", str(FIX / "manifest_turn.json")
+    write_run(src, day, "ses-fixture01", "run-j1", job="job-fixture01")
+    write_run(src, day, "ses-2", "run-00000002", job="job-8")
+    trace = str(FIX / "trace_job.json" if unit == "job" else main_session(tmp_path))
+    args = {"compact": ["compact", "--date", day, "--lookback", "0", "--input", str(src)],
+            unit: ["ingest", "file", trace, "--manifest", manifest]}
+    args["rebuild"] = [*args["compact"], "--rebuild"]
+    got = {}
+    for order in (("compact", unit), (unit, "compact")):
+        plane = str(tmp_path / "-".join(order))
+        ingest("file", str(FIX / "trace_session_good.json"), "--out", plane)  # a session the outbox doesn't have
+        for what in (*order, "compact", "rebuild"):  # unchanged, then rebuilt: neither changes a row
+            result = CliRunner().invoke(app, [*args[what], "--out", plane])
+            assert result.exit_code == 0, result.output
+        got[order] = tables(Path(plane))
+        con = connect(plane)
+        assert con.sql("select run_id, source, cost_usd from runs order by 1").fetchall() == [
+            ("run-00000002", "job", 1.5), ("run-1", "session", None), ("run-j1", "job", 1.5)]
+        part = f"part-{unit}-{'job-fixture01' if unit == 'job' else 'ses-fixture01'}"
+        assert {t for t in schema.TABLES if "run-j1" in {r["run_id"] for r in schema.read_part(t, plane, "part-0")}} \
+            == {"runs", "spans", "test_cases", "manifests"}  # the outbox's: its trace has no span events
+        for t in schema.TABLES:
+            assert {r["run_id"] for r in schema.read_part(t, plane, part)} <= {"job-fixture01"}, t
+        assert con.sql("select count(*) from spans where run_id = 'job-fixture01'").fetchone() == (1,)
+    assert got[("compact", unit)] == got[(unit, "compact")]

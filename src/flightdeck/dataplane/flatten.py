@@ -268,11 +268,12 @@ def flatten_experiment(index: dict[str, Any]) -> dict[str, list[Row]]:
             }
         )
         if (g := t.get("grade")) is not None:
-            grades.append({
-                "run_id": rid, "source": "experiment", "dt": day, "experiment_id": exp_id, "trial_key": t["key"],
-                "command": g.get("command"), "exit_code": g.get("exit_code"), "applied": g.get("applied"),
-                "seconds": g.get("seconds"), "error": g.get("error"),
-                "data": json.dumps(g["data"], sort_keys=True) if g.get("data") is not None else None,
-                "grader_digest": g.get("digest"),
-            })
+            grades.append(grade_row(g, exp_id, t["key"], run_id=rid, source="experiment", dt=day))
     return {"runs": runs, "grades": grades}
+
+
+def grade_row(g: dict[str, Any], experiment_id: str | None, trial_key: str | None, **row: Any) -> Row:
+    """A trial's grade, from an experiment index or the outbox's `grade.json`, as a `grades` row (plus `row`)."""
+    return {**row, "experiment_id": experiment_id, "trial_key": trial_key, "grader_digest": g.get("digest"),
+            **{k: g.get(k) for k in ("command", "exit_code", "applied", "seconds", "error")},
+            "data": None if g.get("data") is None else json.dumps(g["data"], sort_keys=True)}

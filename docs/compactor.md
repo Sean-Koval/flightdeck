@@ -35,6 +35,18 @@ Each outbox date is one `dt=` partition per table, `part-0.parquet`, rewritten w
 Rows are sorted by `run_id, seq`, so a rebuild of the same inputs is byte-identical. Row groups are sized to about
 64 MB.
 
+## Ingest's copies
+
+A run the outbox has may also have been [ingested](ingest.md#idempotent) as a job or session. The compactor's copy
+wins: writing a date takes its runs out of ingest's `part-job-*` and `part-session-*` parts, whatever their day. One
+scan of those parts' `run_id` column, through the same filesystem as `--out`, finds the files to rewrite.
+
+The job's own rows (`run_id` = the job id: its root span and events) stay in ingest's part. The outbox has no copy
+of them. A plane that held both copies before this rule is cleaned by `--rebuild` of the dates, or by re-ingesting.
+
+Experiment and run-set parts are left alone. A trial also ingested with `ingest experiment` is still stored twice,
+under hangar's run id and under the trial's.
+
 ## Late arrivals
 
 `<out>/_compactor/{date}.json` records the date's input objects: path, size, GCS generation and, for what was read,
