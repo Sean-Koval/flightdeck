@@ -115,9 +115,8 @@ They pass and fail exactly as hangar `tests/test_interfaces.py::_behavior` does 
 is `v2`, as with hangar's interfaces.
 
 !!! note "Status"
-    The spec language, `spec lint` and `spec test` are done ([#14](https://github.com/Sean-Koval/flightdeck/issues/14)).
-    The nightly runner and mutation scoring are merged, and their issues are open; each page says what is
-    left.
+    The spec language, `spec lint` and `spec test` are shipped. The nightly runner and mutation scoring are merged
+    and wait on a first real run; each page says what is left, and [What's shipped](status.md) lists them.
 
 ## Next
 

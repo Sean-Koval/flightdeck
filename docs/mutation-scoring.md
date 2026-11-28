@@ -55,9 +55,8 @@ own tests ... and make them pass"; the mutant drops that block. When the mutant'
 run, the spec's pass^k falls from 1 to 0 and the mutant is killed. The no-op is equivalent.
 
 !!! note "Status"
-    Code merged ([#53](https://github.com/Sean-Koval/flightdeck/pull/53)). Issue
-    [#16](https://github.com/Sean-Koval/flightdeck/issues/16) stays open until the first live mutation run on hangar
-    (at most $40). The acceptance case so far is shown on stored results in tests.
+    The code is merged. It counts as shipped once the first live mutation run on hangar has happened (at most $40).
+    The acceptance case so far is shown on stored results in tests. [What's shipped](status.md) tracks it.
 
 ## Next
 

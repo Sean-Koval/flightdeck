@@ -49,9 +49,8 @@ window's. It is also a median cost or wall time outside 0.67 to 1.5 times the wi
 an issue and exits 1.
 
 !!! note "Status"
-    Code merged ([#55](https://github.com/Sean-Koval/flightdeck/pull/55)). Issue
-    [#24](https://github.com/Sean-Koval/flightdeck/issues/24) stays open until the drift sentinel is scheduled nightly
-    in the private data repository.
+    The code is merged. It counts as shipped once the drift sentinel runs nightly in the private data repository.
+    [What's shipped](status.md) tracks it.
 
 ## Next
 

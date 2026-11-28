@@ -121,10 +121,9 @@ work merged after the last set's `fresh_after`, rather than a reusable test set.
 way.
 
 !!! note "Status"
-    Code merged ([#52](https://github.com/Sean-Koval/flightdeck/pull/52)). Issue
-    [#13](https://github.com/Sean-Koval/flightdeck/issues/13) stays open until three things exist. The first sealed set
+    The code is merged. It counts as shipped once three things exist. The first sealed set
     from two blind writers, at least 20 regression tasks. The age key pair and its offline backup. A manifest
-    `min_hangar_version` naming the first hangar release with grader isolation.
+    `min_hangar_version` naming the first hangar release with grader isolation. [What's shipped](status.md) tracks it.
 
 ## Next
 
