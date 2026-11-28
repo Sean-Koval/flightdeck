@@ -6,6 +6,9 @@ checklist ([agent-factory: Releasing](https://sean-koval.github.io/agent-factory
 
 ## Unreleased
 
+- **Ingest:** `ingest job` and `ingest session` check other units' parts by their `run_id` column alone, in one
+  scan. A job reads and rewrites only the session parts that hold its runs. On a synthetic plane of 500 units over
+  30 days, each write takes about 0.3 s instead of 4 to 5 s (KAN-633).
 - **Ingest:** `ingest job` and `ingest session` (or `ingest file`) of a job's main session store its runs once, the
   job's copy, in either order, instead of once in each part ([Ingest](https://sean-koval.github.io/flightdeck/ingest/#idempotent), KAN-632).
 - **Ingest:** `ingest session <name>` and `ingest file` name a session's part for its `hangar.session.id`, so ingesting

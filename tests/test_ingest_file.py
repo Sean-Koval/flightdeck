@@ -4,6 +4,7 @@ Every trace here is a synthetic fixture from tests/fixtures/hangar, or built in 
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from pathlib import Path
 from typing import Any
@@ -284,3 +285,40 @@ def test_a_session_alone_keeps_its_rows_and_its_job_s_runs_lack_the_job_s_state(
     con = connect(str(tmp_path / "plane"))
     assert con.sql("select run_id, job_state, verify_passed from runs").fetchall() == [("run-j1", None, None)]
     assert con.sql("select count(*) from test_cases where run_id = 'run-j1'").fetchone() == (1,)
+
+
+def test_a_write_reads_other_units_parts_whole_only_where_they_lose_rows(tmp_path: Path,
+                                                                         monkeypatch: pytest.MonkeyPatch) -> None:
+    """KAN-633: other units' parts are checked by `run_id` alone. A session overlapping no job reads no job part
+    whole, and a job reads and rewrites only the session parts that hold one of its runs."""
+    def unit(source: str, *runs: str) -> dict[str, list[flatten.Row]]:
+        return {"runs": [{"run_id": r, "source": source, "dt": "2026-10-17"} for r in runs],
+                "spans": [{"run_id": r, "source": source, "dt": f"2026-10-1{i}", "span_id": f"{r}.{i}"}
+                          for r in runs for i in (7, 8)]}
+
+    plane = str(tmp_path / "plane")
+    for name, source, runs in (("job-j", "job", ["j1"]), ("session-s1", "session", ["s1"]),
+                               ("session-s2", "session", ["s2", "m1"])):
+        write_unit(unit(source, *runs), plane, name)
+    read, wrote = [], []
+    real_read, real_write = schema.read_part, schema.write_partitioned
+    monkeypatch.setattr(schema, "read_part", lambda name, root, part: read.append(part) or real_read(name, root, part))
+    monkeypatch.setattr(schema, "write_partitioned", lambda name, rows, root, part: wrote.append(part)
+                        or real_write(name, rows, root, part))
+    write_unit(unit("session", "s3"), plane, "session-ses-s3", "session-s3")
+    assert (set(read), set(wrote)) == ({"part-session-ses-s3", "part-session-s3"}, {"part-session-ses-s3"})
+    del read[:], wrote[:]
+    write_unit(unit("job", "m1"), plane, "job-m")
+    assert set(read) == set(wrote) == {"part-job-m", "part-session-s2"}
+    assert {r["run_id"] for r in real_read("spans", plane, "part-session-s2")} == {"s2"}
+    assert {r["run_id"] for r in real_read("runs", plane, "part-session-s1")} == {"s1"}
+
+
+def test_the_ingest_benchmark_runs_on_a_small_plane(capsys: pytest.CaptureFixture[str]) -> None:
+    """scripts/bench_ingest.py (KAN-633) at a size that takes a second, so it keeps working."""
+    spec = importlib.util.spec_from_file_location("bench_ingest", FIX.parents[2] / "scripts" / "bench_ingest.py")
+    assert spec and spec.loader
+    spec.loader.exec_module(bench := importlib.util.module_from_spec(spec))
+    assert bench.main(["--units", "6", "--days", "2", "--runs", "1", "--spans", "1", "--repeat", "1"]) == 0
+    out = capsys.readouterr().out
+    assert "ingest job " in out and "ingest session " in out, out
