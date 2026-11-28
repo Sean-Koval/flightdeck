@@ -41,5 +41,7 @@ select job_id, pr_url, survival_at_merge, human_commits from pr_outcomes order b
 
 ## Next
 
-- [Weekly metrics](metrics.md): the scorecard these two metrics belong to.
-- [Process metrics](process-metrics.md): how a run got to its result.
+<div class="af-next" markdown>
+- [Weekly metrics](metrics.md) The scorecard these two metrics belong to.
+- [Process metrics](process-metrics.md) How a run got to its result.
+</div>

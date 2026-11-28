@@ -1,6 +1,6 @@
 # 0008: The cleanup after the ports drops the local real-client path and keeps the limit at 3,785
 
-Status: Proposed · Oct 28, 2026 · KAN-93 (#23)
+Status: Accepted (carried out and merged in #91, 2026-10-29) · Oct 28, 2026 · KAN-93 (#23)
 
 ## Context
 

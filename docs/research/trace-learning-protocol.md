@@ -70,5 +70,7 @@ Neither this protocol nor passing integrity tests authorizes paid evaluation, mo
 
 ## Next
 
-- [Process integrity](process-integrity.md): what the existing check establishes.
-- [Decisions](../decisions/index.md): the records this research feeds.
+<div class="af-next" markdown>
+- [Process integrity](process-integrity.md) What the existing check establishes.
+- [Decisions](../decisions/index.md) The records this research feeds.
+</div>

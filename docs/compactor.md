@@ -70,6 +70,8 @@ wrote.
 
 ## Next
 
-- [Data plane](data-plane.md): the tables and their layout.
-- [Ingest](ingest.md): one experiment now, without waiting for the night.
-- [Weekly metrics](metrics.md): the scorecard the nightly job refreshes.
+<div class="af-next" markdown>
+- [Data plane](data-plane.md) The tables and their layout.
+- [Ingest](ingest.md) One experiment now, without waiting for the night.
+- [Weekly metrics](metrics.md) The scorecard the nightly job refreshes.
+</div>

@@ -128,7 +128,9 @@ way.
 
 ## Next
 
-- [ADR 0006: Holdout custody](decisions/0006-holdout-custody.md): the rules this page carries out.
-- [Tasks](tasks.md): the task directory a writer produces, with `sealed = true`.
-- [Running experiments](runners.md): the one-variant experiment a set runs as.
-- [Knowledge evals](knowledge-evals.md): the other sealed set, for retrieval.
+<div class="af-next" markdown>
+- [ADR 0006: Holdout custody](decisions/0006-holdout-custody.md) The rules this page carries out.
+- [Tasks](tasks.md) The task directory a writer produces, with `sealed = true`.
+- [Running experiments](runners.md) The one-variant experiment a set runs as.
+- [Knowledge evals](knowledge-evals.md) The other sealed set, for retrieval.
+</div>

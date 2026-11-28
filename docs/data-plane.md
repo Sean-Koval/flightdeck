@@ -146,7 +146,9 @@ is enough until about 1 TB.
 
 ## Next
 
-- [Contracts](contracts.md): the column tables of `flightdeck.parquet/v1`, generated from the code.
-- [Running experiments](runners.md#collecting): how `collect` fills the plane.
-- [Behavior specs](behavior-specs.md): the SQL evaluator over these tables.
-- [Weekly metrics](metrics.md): the scorecard computed from them.
+<div class="af-next" markdown>
+- [Contracts](contracts.md) The column tables of `flightdeck.parquet/v1`, generated from the code.
+- [Running experiments](runners.md#collecting) How `collect` fills the plane.
+- [Behavior specs](behavior-specs.md) The SQL evaluator over these tables.
+- [Weekly metrics](metrics.md) The scorecard computed from them.
+</div>

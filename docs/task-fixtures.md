@@ -42,6 +42,8 @@ It was converted by hand; [`flightdeck task import-aidlc`](task-import.md) now d
 
 ## Next
 
-- [Tasks](tasks.md): the layout and digests both tasks follow.
-- [Local runs](local.md): the backend that runs `tasks/fixtures/local.yaml`.
-- [Importing ai-dlc scenarios](task-import.md): the same conversion, by command.
+<div class="af-next" markdown>
+- [Tasks](tasks.md) The layout and digests both tasks follow.
+- [Local runs](local.md) The backend that runs `tasks/fixtures/local.yaml`.
+- [Importing ai-dlc scenarios](task-import.md) The same conversion, by command.
+</div>

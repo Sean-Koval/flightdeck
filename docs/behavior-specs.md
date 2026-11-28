@@ -121,14 +121,16 @@ is `v2`, as with hangar's interfaces.
 
 ## Next
 
-- <span id="matchers"></span><span id="operators"></span><span id="order"></span><span id="steers"></span>[Matchers and operators](spec-matchers.md):
-  what a spec can match, its operators, event order and steers.
-- <span id="the-trusted-test-rule"></span><span id="anti-gaming"></span>[Trusted tests and anti-gaming](spec-trust.md):
-  which test runs count, and the weak shapes `spec lint` flags.
-- <span id="adr-checks-and-the-nightly-runner"></span><span id="inputs"></span><span id="output"></span><span id="alerts"></span><span id="schedule"></span><span id="two-people-to-loosen-a-check"></span>[ADR checks and the nightly runner](adr-checks.md):
-  trace predicates an accepted decision carries, run every night.
-- <span id="mutation-scoring"></span><span id="operators_1"></span><span id="plan-and-run"></span><span id="score"></span>[Mutation scoring](mutation-scoring.md):
-  whether the suite notices when part of the harness is removed.
+<div class="af-next" markdown>
+- [Matchers and operators](spec-matchers.md)<span id="matchers"></span><span id="operators"></span><span id="order"></span><span id="steers"></span>
+  What a spec can match, its operators, event order and steers.
+- [Trusted tests and anti-gaming](spec-trust.md)<span id="the-trusted-test-rule"></span><span id="anti-gaming"></span>
+  Which test runs count, and the weak shapes `spec lint` flags.
+- [ADR checks and the nightly runner](adr-checks.md)<span id="adr-checks-and-the-nightly-runner"></span><span id="inputs"></span><span id="output"></span><span id="alerts"></span><span id="schedule"></span><span id="two-people-to-loosen-a-check"></span>
+  Trace predicates an accepted decision carries, run every night.
+- [Mutation scoring](mutation-scoring.md)<span id="mutation-scoring"></span><span id="operators_1"></span><span id="plan-and-run"></span><span id="score"></span>
+  Whether the suite notices when part of the harness is removed.
+</div>
 
 ## See also
 

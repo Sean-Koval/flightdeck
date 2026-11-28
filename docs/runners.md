@@ -81,12 +81,14 @@ Both commands produce identical tables. Each replaces the other's rows rather th
 
 ## Next
 
-- <span id="pins"></span><span id="models"></span><span id="harness-versions"></span><span id="after-the-start"></span><span id="the-cost-gate"></span>[Pins and the cost gate](pins.md):
-  the model and harness pins, and the projected cost a plan must fit.
-- <span id="cache"></span><span id="the-key"></span><span id="what-counts"></span><span id="invalidation"></span><span id="in-reports"></span><span id="drift-sentinel"></span>[The trial cache](cache.md):
-  reusing trials whose inputs haven't changed, and the drift sentinel.
-- <span id="local"></span><span id="environment"></span><span id="attempt"></span><span id="grading"></span><span id="drivers"></span><span id="rows"></span>[Local runs](local.md):
+<div class="af-next" markdown>
+- [Pins and the cost gate](pins.md)<span id="pins"></span><span id="models"></span><span id="harness-versions"></span><span id="after-the-start"></span><span id="the-cost-gate"></span>
+  The model and harness pins, and the projected cost a plan must fit.
+- [The trial cache](cache.md)<span id="cache"></span><span id="the-key"></span><span id="what-counts"></span><span id="invalidation"></span><span id="in-reports"></span><span id="drift-sentinel"></span>
+  Reusing trials whose inputs haven't changed, and the drift sentinel.
+- [Local runs](local.md)<span id="local"></span><span id="environment"></span><span id="attempt"></span><span id="grading"></span><span id="drivers"></span><span id="rows"></span>
   Docker trials on this machine, for fixtures and CI.
+</div>
 
 ## See also
 

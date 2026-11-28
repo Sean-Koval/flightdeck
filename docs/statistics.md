@@ -200,7 +200,9 @@ routine use.
 
 ## Next
 
-- [Reports](reports.md): the verdict rule these numbers feed.
-- [Running experiments](runners.md): how many tasks and trials a plan has, and what that costs.
-- [Judges](judges.md): where PPI is used.
-- [Concepts](concepts.md): pp, CI, margin, saturated task, discordant pair.
+<div class="af-next" markdown>
+- [Reports](reports.md) The verdict rule these numbers feed.
+- [Running experiments](runners.md) How many tasks and trials a plan has, and what that costs.
+- [Judges](judges.md) Where PPI is used.
+- [Concepts](concepts.md) pp, CI, margin, saturated task, discordant pair.
+</div>

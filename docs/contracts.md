@@ -136,7 +136,9 @@ Pins table ([Reports](reports.md#anatomy)) and the cache key ([The trial cache](
 
 ## Next
 
-- [Data plane](data-plane.md): the tables behind `flightdeck.parquet/v1`, and how they are filled.
-- [CLI reference](cli.md): every command and option, generated from the code.
-- [ADR 0001: Boundary with hangar](decisions/0001-boundary-with-hangar.md): why only these interfaces.
-- [Concepts](concepts.md): the words the contracts use.
+<div class="af-next" markdown>
+- [Data plane](data-plane.md) The tables behind `flightdeck.parquet/v1`, and how they are filled.
+- [CLI reference](cli.md) Every command and option, generated from the code.
+- [ADR 0001: Boundary with hangar](decisions/0001-boundary-with-hangar.md) Why only these interfaces.
+- [Concepts](concepts.md) The words the contracts use.
+</div>

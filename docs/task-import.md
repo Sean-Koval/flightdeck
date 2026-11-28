@@ -64,6 +64,8 @@ are kept in `ported/aidlc/planning.py`.
 
 ## Next
 
-- [Tasks](tasks.md): the task directory the import writes.
-- [Behavior specs](behavior-specs.md): the specs each assertion becomes.
-- [The two public tasks](task-fixtures.md): csv-validator, the fixture first converted by hand.
+<div class="af-next" markdown>
+- [Tasks](tasks.md) The task directory the import writes.
+- [Behavior specs](behavior-specs.md) The specs each assertion becomes.
+- [The two public tasks](task-fixtures.md) csv-validator, the fixture first converted by hand.
+</div>

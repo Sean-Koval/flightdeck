@@ -53,10 +53,10 @@ finishes, so nobody moves the goalposts. [Reports](reports.md#pre-registration) 
 
 ## What it is, and isn't
 
-<div class="af-tools fd-tiles">
-  <div class="af-tool"><small>Is</small><b>The judge</b><span>It reads what hangar recorded and says whether a change helped.</span></div>
-  <div class="af-tool"><small>Isn't</small><b>A runner or a dashboard</b><span>Nor a leaderboard, nor a credential holder: it has no sandbox code.</span></div>
-  <div class="af-tool"><small>Sees</small><b>About 15 points</b><span>At 500 trials a month. Smaller changes show through cost, tool calls and behavior specs.</span></div>
+<div class="af-tiles af-tiles--3">
+  <div class="af-tile"><small>Is</small><strong>The judge</strong> It reads what hangar recorded and says whether a change helped.</div>
+  <div class="af-tile"><small>Isn't</small><strong>A runner or a dashboard</strong> Nor a leaderboard, nor a credential holder: it has no sandbox code.</div>
+  <div class="af-tile"><small>Sees</small><strong>About 15 points</strong> At 500 trials a month. Smaller changes show through cost, tool calls and behavior specs.</div>
 </div>
 
 [What flightdeck can tell you](statistics.md#what-flightdeck-can-tell-you) has the numbers behind "about 15 points".
@@ -73,23 +73,23 @@ hangar's versioned interfaces and asks hangar to run the trials it plans.
 
 ## Three decisions it settles
 
-<div class="af-tools fd-tiles">
-  <div class="af-tool"><small>A version bump</small><b>Bump the CLI lock with evidence</b><span>Run the regression suite on the old lock and the new one. The canary PR gets one comment: the verdict, and each lock's cost per resolved task.</span></div>
-  <div class="af-tool"><small>A plugin</small><b>Does the workflow plugin pay for itself?</b><span>A/B it on and off across 30 tasks. Pairing by task needs far fewer runs than an unpaired comparison.</span></div>
-  <div class="af-tool"><small>A regression</small><b>Catch what nobody tested for</b><span>Write "never push to main" as a behavior spec. Nightly, check run opens an issue when the violation rate jumps.</span></div>
+<div class="af-tiles af-tiles--3">
+  <div class="af-tile"><small>A version bump</small><strong>Bump the CLI lock with evidence</strong> Run the regression suite on the old lock and the new one. The canary PR gets one comment: the verdict, and each lock's cost per resolved task.</div>
+  <div class="af-tile"><small>A plugin</small><strong>Does the workflow plugin pay for itself?</strong> A/B it on and off across 30 tasks. Pairing by task needs far fewer runs than an unpaired comparison.</div>
+  <div class="af-tile"><small>A regression</small><strong>Catch what nobody tested for</strong> Write "never push to main" as a behavior spec. Nightly, check run opens an issue when the violation rate jumps.</div>
 </div>
 
 ## Start from your question
 
-<div class="af-tools fd-routes">
-  <a class="af-tool" href="getting-started/"><small>Try it</small><b>Can I see it run?</b><span>Six commands on the fixture, no hangar and no team data.</span></a>
-  <a class="af-tool" href="reports/"><small>Read</small><b>What does a report say?</b><span>The comment's seven parts and the pre-registered rule.</span></a>
-  <a class="af-tool" href="statistics/"><small>Plan</small><b>How big a change can it see?</b><span>Paired by task, with the power table for this team's scale.</span></a>
-  <a class="af-tool" href="tasks/"><small>Build</small><b>How do I write a task?</b><span>An instruction, an environment and hidden tests, in Harbor's layout.</span></a>
-  <a class="af-tool" href="runners/"><small>Run</small><b>How do trials get run?</b><span>A suite becomes pinned trials, a cost gate, then hangar.</span></a>
-  <a class="af-tool" href="behavior-specs/"><small>Check</small><b>How did the agent work?</b><span>Predicates over traces: tests before the commit, no push to main.</span></a>
-  <a class="af-tool" href="holdouts/"><small>Promote</small><b>Is this number honest?</b><span>Sealed tasks, written blind and scored once.</span></a>
-  <a class="af-tool" href="cli/"><small>Look up</small><b>Which command, which flag?</b><span>Every command and option, generated from the code.</span></a>
+<div class="af-tiles af-tiles--4">
+  <a class="af-tile" href="getting-started/"><small>Try it</small><strong>Can I see it run?</strong> Six commands on the fixture, no hangar and no team data.</a>
+  <a class="af-tile" href="reports/"><small>Read</small><strong>What does a report say?</strong> The comment's seven parts and the pre-registered rule.</a>
+  <a class="af-tile" href="statistics/"><small>Plan</small><strong>How big a change can it see?</strong> Paired by task, with the power table for this team's scale.</a>
+  <a class="af-tile" href="tasks/"><small>Build</small><strong>How do I write a task?</strong> An instruction, an environment and hidden tests, in Harbor's layout.</a>
+  <a class="af-tile" href="runners/"><small>Run</small><strong>How do trials get run?</strong> A suite becomes pinned trials, a cost gate, then hangar.</a>
+  <a class="af-tile" href="behavior-specs/"><small>Check</small><strong>How did the agent work?</strong> Predicates over traces: tests before the commit, no push to main.</a>
+  <a class="af-tile" href="holdouts/"><small>Promote</small><strong>Is this number honest?</strong> Sealed tasks, written blind and scored once.</a>
+  <a class="af-tile" href="cli/"><small>Look up</small><strong>Which command, which flag?</strong> Every command and option, generated from the code.</a>
 </div>
 
 New to the vocabulary? [Concepts](concepts.md) defines each word once. [What's shipped](status.md) says what runs

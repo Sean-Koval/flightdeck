@@ -39,5 +39,7 @@ CI fails when the rules score lower on it than before.
 
 ## Next
 
-- [Process metrics](process-metrics.md#step-labels): the step labels a gold set scores.
-- [Judges](judges.md): calibrating a model's labels against people.
+<div class="af-next" markdown>
+- [Process metrics](process-metrics.md#step-labels) The step labels a gold set scores.
+- [Judges](judges.md) Calibrating a model's labels against people.
+</div>

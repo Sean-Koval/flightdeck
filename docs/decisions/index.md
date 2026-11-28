@@ -22,7 +22,7 @@ limit, or kept it, and says what the lines bought.
 | [0003](0003-line-budget.md) | The v0 budget rises from 1,500 | 2,500 | Accepted |
 | [0004](0004-local-runner-budget.md) | The local runner's adapter counts | 2,800 | Accepted |
 | [0005](0005-post-v0-budget.md) | The post-v0 batch is counted, piece by piece | 3,785 | Accepted |
-| [0008](0008-cleanup-after-the-ports.md) | The cleanup drops the local real-client path | 3,785 | Proposed |
+| [0008](0008-cleanup-after-the-ports.md) | The cleanup drops the local real-client path | 3,785 | Accepted |
 | [0009](0009-label-and-integrity-budget.md) | Step labels and process integrity get room | 3,850 | Accepted |
 | [0010](0010-default-specs-budget.md) | The team-default spec fixes fit | 3,875 | Accepted |
 
@@ -51,5 +51,7 @@ predicates, which flightdeck runs nightly ([ADR checks](../adr-checks.md)).
 
 ## Next
 
-- [0001: the boundary with hangar](0001-boundary-with-hangar.md): the record every other page cites.
-- [What's shipped](../status.md): what these decisions have produced so far.
+<div class="af-next" markdown>
+- [0001: the boundary with hangar](0001-boundary-with-hangar.md) The record every other page cites.
+- [What's shipped](../status.md) What these decisions have produced so far.
+</div>

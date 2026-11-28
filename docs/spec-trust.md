@@ -42,5 +42,7 @@ the data plane lacks.
 
 ## Next
 
-- [Incomplete exports](partial-observations.md): when a missing event should not read as a violation.
-- [Mutation scoring](mutation-scoring.md): whether the suite notices a missing component.
+<div class="af-next" markdown>
+- [Incomplete exports](partial-observations.md) When a missing event should not read as a violation.
+- [Mutation scoring](mutation-scoring.md) Whether the suite notices a missing component.
+</div>

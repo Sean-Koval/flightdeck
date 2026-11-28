@@ -96,6 +96,8 @@ then require a second reviewer for `checks:loosened` and `checks:removed`. That 
 
 ## Next
 
-- [Matchers and operators](spec-matchers.md): the grammar a `checks:` block uses.
-- [Mutation scoring](mutation-scoring.md): whether the suite notices a missing component.
-- [Decisions](decisions/index.md): the records that can carry checks.
+<div class="af-next" markdown>
+- [Matchers and operators](spec-matchers.md) The grammar a `checks:` block uses.
+- [Mutation scoring](mutation-scoring.md) Whether the suite notices a missing component.
+- [Decisions](decisions/index.md) The records that can carry checks.
+</div>

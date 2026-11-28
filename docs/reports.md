@@ -138,7 +138,9 @@ per-task rows and trial links need `--details`.
 
 ## Next
 
-- [Statistics](statistics.md): where the tables' numbers come from, and the rules they follow.
-- [Concepts](concepts.md): verdict, margin, pp, CI.
-- [Getting started](getting-started.md): a report rendered from the fixture in six commands.
-- [Judges](judges.md): a `decision.yaml` that names a rubric needs it calibrated.
+<div class="af-next" markdown>
+- [Statistics](statistics.md) Where the tables' numbers come from, and the rules they follow.
+- [Concepts](concepts.md) Verdict, margin, pp, CI.
+- [Getting started](getting-started.md) A report rendered from the fixture in six commands.
+- [Judges](judges.md) A `decision.yaml` that names a rubric needs it calibrated.
+</div>
