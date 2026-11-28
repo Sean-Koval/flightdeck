@@ -2,6 +2,11 @@
 
 What flightdeck reads and writes, the files a team commits, and the pin set it judges trials by.
 
+<div class="af-figure" markdown>
+--8<-- "docs/assets/flow-contracts.svg"
+<figcaption>Five hangar interfaces in; the data plane, the weekly metrics and the report out</figcaption>
+</div>
+
 Contracts are additive within their versions. A new optional field is not a new version; removing or renaming
 one is.
 

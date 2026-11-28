@@ -3,6 +3,11 @@
 You have a set of tasks in mind and want your team to run them on two harnesses. This page walks that path with
 today's commands. A benchmark is a git repository of task directories and a suite file, shared at a tag.
 
+<div class="af-figure" markdown>
+--8<-- "docs/assets/flow-benchmark.svg"
+<figcaption>The path this page walks: tasks, a suite file and a tag, then each teammate's run</figcaption>
+</div>
+
 ## 1. Write the tasks
 
 Start each task from the template. It comes with a safe `test.sh` and a placeholder hidden test.
