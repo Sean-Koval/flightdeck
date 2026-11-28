@@ -20,7 +20,7 @@ class Backend(Protocol):
 ```
 
 The CLI and suites call only this interface, and a test double proves it. So pin-set trials
-([#25](https://github.com/Sean-Koval/flightdeck/issues/25), `POST /api/trials`) can replace today's backend without
+(`POST /api/trials`, [The pin set](pin-set.md)) can replace today's backend without
 touching them.
 
 ### HangarBatchBackend
@@ -94,5 +94,5 @@ Both commands produce identical tables. Each replaces the other's rows rather th
 
 - [Tasks](tasks.md): the task directories a suite names, and how hangar grades them.
 - [Data plane](data-plane.md#ingest): where `collect` puts the results.
-- [Statistics](statistics.md): what a plan of this size can and cannot show.
+- [What an experiment can show](statistics-power.md): what a plan of this size can and cannot show.
 - [Reports](reports.md): the verdict the run set ends in.

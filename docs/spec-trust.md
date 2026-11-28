@@ -12,7 +12,7 @@ A predicate can be gamed. This page says which test runs a spec counts, and what
 
 `event: test.run` matches only a run hangar ran itself and trusts: `hangar.test.run.trusted = true`,
 `hangar.test.total > 0` and a complete report. That is hangar `src/hangar/testresults.py`'s `TRUSTED` kinds, such as
-`verify`. [hangar#164](https://github.com/Sean-Koval/hangar/issues/164) adds `grader` runs and the
+`verify`. Newer hangar versions add `grader` runs and the
 `hangar.test.run.counted` attribute with the same meaning.
 
 The agent's own in-turn runs are untrusted, and `pytest --collect-only` reports 0 tests. A spec may say

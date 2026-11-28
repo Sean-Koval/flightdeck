@@ -1,6 +1,6 @@
 # How are regression tasks mined from labelled failures?
 
-regression-v1 ([#12](https://github.com/Sean-Koval/flightdeck/issues/12), KAN-88) turns the Friday review's
+regression-v1 turns the Friday review's
 labelled failures into tasks. Each task is the failed job's starting commit, its instruction, and the tests of the
 human fix that followed. `scripts/mine_regression.py` does the mining. It runs in the private data repository
 ([ADR 0002](decisions/0002-public-code-private-data.md)), never in this one.

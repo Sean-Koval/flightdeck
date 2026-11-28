@@ -89,20 +89,18 @@ benchmark. Never share a sealed set by tag.
 
 ## What doesn't work yet
 
-| Limit today | Tracked in |
-| --- | --- |
-| A benchmark has no name, version or digest of its own; the tag and the task digests stand in for them. | [KAN-191](https://seanmkoval.atlassian.net/browse/KAN-191) |
-| Each task needs a hangar environment; its repository can be files it carries, but not its own Dockerfile. | [KAN-192](https://seanmkoval.atlassian.net/browse/KAN-192) |
-| No view of results across runs; `stats` compares two arms of one run set. | [KAN-193](https://seanmkoval.atlassian.net/browse/KAN-193) |
-| hangar queues experiments for the nightly eval window, so a run can wait hours. | [KAN-194](https://seanmkoval.atlassian.net/browse/KAN-194) |
+- A benchmark has no name, version or digest of its own; the tag and the task digests stand in for them.
+- Each task needs a hangar environment; its repository can be files it carries, but not its own Dockerfile.
+- No view of results across runs; `stats` compares two arms of one run set.
+- hangar queues experiments for the nightly eval window, so a run can wait hours.
 
-The `flightdeck bench` commands (KAN-191) wait on a scope and line-budget decision,
-[KAN-190](https://seanmkoval.atlassian.net/browse/KAN-190). This page will document them when they land.
+The `flightdeck bench` commands wait on a scope and line-budget decision. This page will document them when they
+land. The [suite roadmap](https://sean-koval.github.io/agent-factory/roadmap/) tracks each limit.
 
 ## Next
 
 <div class="af-next" markdown>
 - [Tasks](tasks.md) The task format, digests and hangar's limits.
 - [Running experiments](runners.md) Suite files, backends and collecting.
-- [Statistics](statistics.md) What a set of this size can and cannot show.
+- [What an experiment can show](statistics-power.md) What a set of this size can and cannot show.
 </div>

@@ -73,8 +73,8 @@ flightdeck task digest [--write] tasks/smoke/semver
 
 ### task_digest
 
-`task_digest = sha256(canonical task.toml, instruction.md, tests/*, environment/*)` is the trial-result cache key
-(#24). Each part is hashed as `name \0 length \0 bytes`, files sorted by relative path. `task.toml` is canonical JSON:
+`task_digest = sha256(canonical task.toml, instruction.md, tests/*, environment/*)` is the trial-result cache key.
+Each part is hashed as `name \0 length \0 bytes`, files sorted by relative path. `task.toml` is canonical JSON:
 sorted keys, no comments or formatting, `files_digest` left out.
 
 Text files get LF newlines before hashing, so a Windows checkout hashes the same. `__pycache__` and `*.pyc` are
@@ -97,7 +97,7 @@ over one is refused. An experiment takes 16 MB of grader files, so a larger suit
 
 A task with `environment/workspace/` and no `[flightdeck.source] repo` sends those files as its `workspace`: up to 500
 text files and 1 MB. hangar commits them and clones that commit in place of a repo, so the task sets no `issue`,
-`base_branch` or `base_sha`. A `.git` or non-NFC name is refused. This needs a hangar with KAN-192's task workspaces.
+`base_branch` or `base_sha`. A `.git` or non-NFC name is refused. This needs a hangar with task workspaces.
 
 hangar runs the grader in a sealed sandbox (no credential, egress `none`), writes the files outside the repo and adds
 a canary comment to each. A `test.sh` command is recorded as `trust: low`, since hangar can only vouch for its own
@@ -137,5 +137,5 @@ Code under test still runs inside the test process and can lie through it. hanga
 - [Running experiments](runners.md) The suite file that names tasks, and the local backend that runs them.
 - [Holdouts](holdouts.md) Tasks written blind and sealed, with `sealed = true`.
 - [Behavior specs](behavior-specs.md) The specs an import writes beside the tasks.
-- [Concepts](concepts.md) Check against grader, task against trial.
+- [Concepts](concepts-runs.md#what-grades) Check against grader, task against trial.
 </div>

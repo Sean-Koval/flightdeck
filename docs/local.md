@@ -45,7 +45,7 @@ A variant's `harness` must be `deterministic`; any other harness is refused befo
 `{"steps": [argv, or {"write": path, "from": file}]}`, one command per step), else Harbor's oracle (copy `solution/`
 in, run `solve.sh`).
 
-The port's `claude-code@<version>` driver was removed in KAN-93. It was never qualified against a live model, and
+The port's `claude-code@<version>` driver was removed. It was never qualified against a live model, and
 model trials belong on hangar ([ADR 0008](decisions/0008-cleanup-after-the-ports.md)).
 
 ## Rows

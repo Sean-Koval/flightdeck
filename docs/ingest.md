@@ -28,14 +28,14 @@ that directory like an export. Both produce identical tables, and nothing large 
 One `runs` row per trial, from the index. A trial's spans, events and test results take the trial's `run_id`
 (`<experiment>/<task>/<variant>/<n>`), and its run row is `truncated` when its trace was.
 
-A trial hangar retried after an infrastructure error (hangar#166) keeps its row, `excluded`. The retry is a second
+A trial hangar retried after an infrastructure error keeps its row, `excluded`. The retry is a second
 row under the same `trial_key`, with `run_id` `<experiment>/<task>/<variant>/<n>~<attempt>`.
 
 Pins that break hangar's model rule are warned about, as `experiment status` reports them. A trial still pending or
 running has `outcome` null, and statistics leave it out.
 
 Drifted trials (`trials[].drift`) are kept, with `drift` set; `flightdeck stats compare` excludes them unless
-`--include-drift`. hangar's #127 anti-forgery fields land in `runs.task_invalid`, `runs.contaminated` and
+`--include-drift`. hangar's anti-forgery fields land in `runs.task_invalid`, `runs.contaminated` and
 `runs.grade_trust`.
 
 ## Idempotent

@@ -66,7 +66,7 @@ flightdeck knowledge score suites/knowledge-gold-v1 --arm baseline-repo-search -
 ### Correctness
 
 Every required fact is present. Until a rubric judge is calibrated
-([#27](https://github.com/Sean-Koval/flightdeck/issues/27), κ ≥ 0.6), two people rate each answer
+([Judges](judges.md), κ ≥ 0.6), two people rate each answer
 (`labels/<arm>.jsonl`, `correct` true or false). The majority decides, and a tie counts as incorrect. The report
 prints Cohen's κ between the first two raters.
 

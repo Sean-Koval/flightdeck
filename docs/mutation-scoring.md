@@ -22,7 +22,7 @@ approvals}`):
 | `drop-instruction-line` | one per block of `instructions` and `instructions_append`: blocks start at markdown headings, else each non-empty line is one |
 | `approvals` | `approvals: auto` when the base is `deny-risky` |
 | `noop` | the variant unchanged: a control that must come out equivalent |
-| `drop-hook`, `widen-egress` | not generated, and said so: hooks need harness locks ([hangar#133](https://github.com/Sean-Koval/hangar/issues/133)); hangar fixes egress per experiment, so widening it is a separate experiment |
+| `drop-hook`, `widen-egress` | not generated, and said so: hooks need harness locks, which `experiment run` [refuses for now](pins.md#harness-versions); hangar fixes egress per experiment, so widening it is a separate experiment |
 
 ## Plan and run
 
@@ -41,7 +41,7 @@ appear nowhere else.
 
 ## Score
 
-A mutant is **killed** ([statistics](statistics.md#mutation-scores)) when the resolved rate differs from the base's
+A mutant is **killed** ([statistics](statistics-rules.md#mutation-scores)) when the resolved rate differs from the base's
 (paired task bootstrap interval excluding 0). It is also killed when a spec that held on the base (pass^k at or above
 `--bound`, default 0.9) falls below it on the mutant. Otherwise it **survived**.
 
@@ -61,6 +61,6 @@ run, the spec's pass^k falls from 1 to 0 and the mutant is killed. The no-op is 
 ## Next
 
 <div class="af-next" markdown>
-- [Statistics](statistics.md#mutation-scores) How a mutant is judged killed.
+- [Statistics](statistics-rules.md#mutation-scores) How a mutant is judged killed.
 - [Behavior specs](behavior-specs.md) The specs a mutant has to trip.
 </div>
