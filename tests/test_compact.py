@@ -8,6 +8,7 @@ from pathlib import Path
 
 import fsspec
 import jsonschema
+import pyarrow.parquet as pq
 from hangar_outbox import run_doc, write_event, write_run
 from typer.testing import CliRunner
 
@@ -97,6 +98,30 @@ def test_compacts_through_fsspec_memory_filesystem(tmp_path: Path) -> None:
     counts = compact.compact_date("memory://box", "memory://plane", DAY)
     assert counts and counts["runs"] == 2 and counts["job_events"] == 1
     assert mem.exists(f"/plane/runs/dt={DAY}/part-0.parquet") and not mem.glob("/plane/**/*.tmp")
+
+
+def test_through_fsspec_its_runs_leave_ingest_s_job_and_session_parts_of_any_day(tmp_path: Path) -> None:
+    """KAN-635, as on a bucket: ingest's parts lose the runs the compactor writes, a part left empty goes, and an
+    experiment's part is left alone."""
+    src, local, mem, box = outbox(tmp_path / "outbox"), tmp_path / "plane", fsspec.filesystem("memory"), tmp_path.name
+    for rid in ("run-00000001", "run-x"):
+        schema.write_partitioned("runs", [{"run_id": rid, "source": "job", "dt": "2026-11-02"}], str(local),
+                                 f"part-{'job-job-7' if rid == 'run-x' else 'session-ses-1'}")
+    schema.write_partitioned("spans", [{"run_id": "run-00000001", "source": "job", "dt": NEXT}], str(local),
+                             "part-job-job-7")
+    schema.write_partitioned("runs", [{"run_id": "run-00000002", "source": "experiment", "dt": DAY}], str(local),
+                             "part-experiment-e")
+    for root, at in ((src, "box"), (local, "plane")):
+        for p in root.rglob("*"):
+            if p.is_file():
+                mem.pipe_file(f"/{box}-{at}/{p.relative_to(root)}", p.read_bytes())
+    compact.compact_date(f"memory://{box}-box", f"memory://{box}-plane", DAY)
+    parts = {p.removeprefix(f"/{box}-plane/"): {r["run_id"] for r in pq.read_table(mem.open(p)).to_pylist()}
+             for p in mem.glob(f"/{box}-plane/*/dt=*/part-*-*.parquet")}
+    assert parts == {"runs/dt=2026-11-02/part-job-job-7.parquet": {"run-x"},
+                     f"runs/dt={DAY}/part-experiment-e.parquet": {"run-00000002"}}
+    for at in ("box", "plane"):
+        mem.rm(f"/{box}-{at}", recursive=True)
 
 
 def test_compactor_needs_no_hangar_endpoint() -> None:

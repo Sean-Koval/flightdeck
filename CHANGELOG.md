@@ -6,6 +6,9 @@ checklist ([agent-factory: Releasing](https://sean-koval.github.io/agent-factory
 
 ## Unreleased
 
+- **Data plane:** a run both in hangar's outbox and ingested as a job or session is stored once, the compactor's
+  copy, in either order. `ingest job`, `ingest session` and `ingest file` skip the runs the compactor's `part-0`
+  holds, and `flightdeck compact` takes its runs out of ingest's job and session parts ([The compactor](https://sean-koval.github.io/flightdeck/compactor/#ingests-copies), KAN-635).
 - **Ingest:** an experiment owns its trials' jobs. `ingest job`, `ingest session` or `ingest file` of a trial's
   job, or of a session of it, skips it with a one-line notice. `ingest experiment` and `ingest export` take such jobs'
   and sessions' rows out of their parts, so either order counts the trial once ([Ingest](https://sean-koval.github.io/flightdeck/ingest/#idempotent), KAN-634).

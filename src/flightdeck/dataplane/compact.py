@@ -17,6 +17,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import fsspec
+import pyarrow.dataset as ds
 import pyarrow.parquet as pq
 import typer
 
@@ -65,15 +66,12 @@ def _event_row(e: dict) -> flatten.Row:
             "green_to_merge_seconds": d.get("green_to_merge_seconds"), "data": flatten._json(d)}
 
 
-def write_partition(fs: Any, root: str, name: str, day: str, rows: list[flatten.Row]) -> None:
-    """Replace `<root>/<name>/dt=<day>/part-0.parquet` with rows (sorted by run_id, seq), or remove it if none."""
-    path = f"{root}/{name}/dt={day}/{PART}"
+def write_partition(fs: Any, root: str, name: str, day: str, rows: list[flatten.Row], part: str = PART) -> None:
+    """Replace `<root>/<name>/dt=<day>/<part>` with rows (sorted by run_id, seq), or remove it if none."""
+    path = f"{root}/{name}/dt={day}/{part}"
     if not rows:
-        if fs.exists(path):
-            fs.rm(path)
-        return
-    rows = sorted(rows, key=lambda r: (r.get("run_id") or "", r.get("seq") or -1, json.dumps(r, sort_keys=True,
-                                                                                           default=str)))
+        return fs.rm(path) if fs.exists(path) else None
+    rows = sorted(rows, key=lambda r: (r.get("run_id") or "", r.get("seq") or -1, flatten._json(r)))
     table = schema.to_table(name, [{**r, "dt": day} for r in rows]).drop_columns(["dt"])
     fs.makedirs(path.rsplit("/", 1)[0], exist_ok=True)
     with fs.open(path + ".tmp", "wb") as f:
@@ -82,10 +80,19 @@ def write_partition(fs: Any, root: str, name: str, day: str, rows: list[flatten.
     fs.mv(path + ".tmp", path)
 
 
+def sweep(fs: Any, root: str, ids: set[str]) -> None:
+    """Take runs it wrote out of ingest's job and session parts, any day's: the compactor's copy wins (KAN-635)."""
+    if paths := [p for p in fs.glob(f"{root}/*/dt=*/part-*.parquet") if "/part-job-" in p or "/part-session-" in p]:
+        held = ds.dataset(paths, filesystem=fs).to_table(["__filename"], filter=ds.field("run_id").isin(sorted(ids)),
+                                                          use_threads=False)  # threads over fsspec can abort at exit
+        for name, day, part in sorted({tuple(p.rsplit("/", 3)[1:]) for p in held["__filename"].to_pylist()}):
+            rows = pq.read_table(f"{root}/{name}/{day}/{part}", filesystem=fs, use_threads=False).to_pylist()
+            write_partition(fs, root, name, day.removeprefix("dt="), [r for r in rows if r["run_id"] not in ids], part)
+
+
 def compact_date(src: str, out: str, day: str, rebuild: bool = False) -> dict[str, int] | None:
     """Compact one outbox date; None when its inputs are unchanged since the last compaction (and not `rebuild`)."""
-    ifs, iroot = fsspec.core.url_to_fs(src)
-    ofs, oroot = fsspec.core.url_to_fs(out)
+    (ifs, iroot), (ofs, oroot) = fsspec.core.url_to_fs(src), fsspec.core.url_to_fs(out)
     iroot, oroot = iroot.rstrip("/"), oroot.rstrip("/")
     objs = _listing(ifs, f"{iroot}/v1/runs/{day}")
     dels = {p: i for p, i in _listing(ifs, f"{iroot}/v1/_deletions").items() if p.endswith(".json")}
@@ -113,22 +120,19 @@ def compact_date(src: str, out: str, day: str, rebuild: bool = False) -> dict[st
             trace_id = str((rows.get("spans") or [{"trace_id": ""}])[0]["trace_id"])
             rows["test_cases"] = [flatten._test_row(e, flatten.otlp_attrs(e.get("attributes", [])), rid, src_, trace_id)
                                   for e in load(f"{d}/tests.json").get("events", [])]
-        turn = (rows.get("runs") or [{}])[0]
-        rows["runs"] = [{**turn, **{k: v for k, v in _run_row(run).items() if v is not None}}]
+        rows["runs"] = [{**(rows.get("runs") or [{}])[0], **{k: v for k, v in _run_row(run).items() if v is not None}}]
         if "manifest.json" in have:
             rows["manifests"] = [flatten.flatten_manifest(load(f"{d}/manifest.json"), src_)]
         if "grade.json" in have:
             g = load(f"{d}/grade.json")
-            rows["grades"] = [{"experiment_id": g.get("experiment_id"), "trial_key": g.get("trial_key"),
-                               **{k: g.get(k) for k in ("command", "exit_code", "applied", "seconds", "error")},
-                               "data": None if g.get("data") is None else json.dumps(g["data"], sort_keys=True),
-                               "grader_digest": g.get("digest")}]
+            rows["grades"] = [flatten.grade_row(g, g.get("experiment_id"), g.get("trial_key"))]
         for name, rs in rows.items():
             tables[name] += [{**r, "run_id": rid, "source": src_} for r in rs]
     tables["manifests"] = list({r["digest"]: r for r in tables["manifests"]}.values())
     tables["job_events"] = [_event_row(load(p)) for p in sorted(events)]
     for name, rows in tables.items():
         write_partition(ofs, oroot, name, day, rows)
+    sweep(ofs, oroot, {r["run_id"] for r in tables["runs"]})
     objects = {p: {**i, "sha256": sha.get(p)} for p, i in listing.items()}
     ofs.makedirs(f"{oroot}/_compactor", exist_ok=True)
     ofs.pipe_file(record, json.dumps({"date": day, "listing": listing, "objects": objects, "schema": schema.VERSION},
@@ -145,7 +149,6 @@ def compact(
 ) -> None:
     """Compact hangar's outbox into the data plane (nightly on Cloud Run: deploy/compactor/)."""
     end = date.fromisoformat(day) if day else datetime.now(UTC).date()
-    for i in range(lookback, -1, -1):
-        d = (end - timedelta(days=i)).isoformat()
+    for d in ((end - timedelta(days=i)).isoformat() for i in range(lookback, -1, -1)):
         counts = compact_date(os.path.expanduser(src), os.path.expanduser(out), d, rebuild)
         typer.echo(f"{d}: " + ("unchanged" if counts is None else ", ".join(f"{n} {t}" for t, n in counts.items())))
