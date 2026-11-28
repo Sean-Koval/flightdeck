@@ -159,16 +159,14 @@ def flatten_trace(otlp: dict[str, Any], source: str | None = None, run_id: str |
             rid = turn_of(span)
             day = _dt(int(span["startTimeUnixNano"]) / 1e9)
             cols, rest = _split(attrs, SPAN_COLS)
-            out["spans"].append(
-                {
-                    "run_id": rid, "source": src, "dt": day, "trace_id": span["traceId"], "span_id": span["spanId"],
-                    "parent_span_id": span.get("parentSpanId") or None, "job_id": job_id, "session_id": session_id,
-                    "environment": res.get("hangar.environment"), "person": res.get("hangar.person"),
-                    "name": span.get("name"), "start_ns": int(span["startTimeUnixNano"]),
-                    "end_ns": int(span["endTimeUnixNano"]), "status_code": (span.get("status") or {}).get("code"),
-                    **cols, "attrs": rest,
-                }
-            )
+            out["spans"].append({
+                "run_id": rid, "source": src, "dt": day, "trace_id": span["traceId"], "span_id": span["spanId"],
+                "parent_span_id": span.get("parentSpanId") or None, "job_id": job_id, "session_id": session_id,
+                "environment": res.get("hangar.environment"), "person": res.get("hangar.person"),
+                "name": span.get("name"), "start_ns": int(span["startTimeUnixNano"]),
+                "end_ns": int(span["endTimeUnixNano"]), "status_code": (span.get("status") or {}).get("code"),
+                **cols, "attrs": rest,
+            })
             for ev in span.get("events", []):
                 ea = otlp_attrs(ev.get("attributes", []))
                 if ev["name"] in ("test.run", "test.case"):
@@ -177,13 +175,11 @@ def flatten_trace(otlp: dict[str, Any], source: str | None = None, run_id: str |
                 ecols, erest = _split({k: v for k, v in ea.items() if k != "hangar.kind"}, EVENT_COLS)
                 if isinstance(ecols.get("text"), str):
                     ecols["text"] = ecols["text"][:TEXT_MAX]
-                out["events"].append(
-                    {
-                        "run_id": rid, "source": src, "dt": _dt(int(ev["timeUnixNano"]) / 1e9),
-                        "trace_id": span["traceId"], "span_id": span["spanId"], "span_kind": attrs.get("hangar.kind"),
-                        "name": ev["name"], "time_ns": int(ev["timeUnixNano"]), **ecols, "attrs": erest,
-                    }
-                )
+                out["events"].append({
+                    "run_id": rid, "source": src, "dt": _dt(int(ev["timeUnixNano"]) / 1e9),
+                    "trace_id": span["traceId"], "span_id": span["spanId"], "span_kind": attrs.get("hangar.kind"),
+                    "name": ev["name"], "time_ns": int(ev["timeUnixNano"]), **ecols, "attrs": erest,
+                })
             if attrs.get("hangar.kind") == "turn" or (attrs is workflow and no_turns):
                 out["runs"].append(_turn_row(span, attrs, res, workflow, wf_events, rid, src, day, truncated))
     return out
@@ -277,13 +273,11 @@ def flatten_experiment(index: dict[str, Any]) -> dict[str, list[Row]]:
             }
         )
         if (g := t.get("grade")) is not None:
-            grades.append(
-                {
-                    "run_id": rid, "source": "experiment", "dt": day, "experiment_id": exp_id, "trial_key": t["key"],
-                    "command": g.get("command"), "exit_code": g.get("exit_code"), "applied": g.get("applied"),
-                    "seconds": g.get("seconds"), "error": g.get("error"),
-                    "data": json.dumps(g["data"], sort_keys=True) if g.get("data") is not None else None,
-                    "grader_digest": g.get("digest"),
-                }
-            )
+            grades.append({
+                "run_id": rid, "source": "experiment", "dt": day, "experiment_id": exp_id, "trial_key": t["key"],
+                "command": g.get("command"), "exit_code": g.get("exit_code"), "applied": g.get("applied"),
+                "seconds": g.get("seconds"), "error": g.get("error"),
+                "data": json.dumps(g["data"], sort_keys=True) if g.get("data") is not None else None,
+                "grader_digest": g.get("digest"),
+            })
     return {"runs": runs, "grades": grades}

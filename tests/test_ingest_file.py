@@ -217,3 +217,70 @@ def test_the_outbox_wins_over_the_trace_where_both_have_a_value(tmp_path: Path) 
 def test_older_traces_without_the_new_attributes_leave_them_null(name: str) -> None:
     for run in flatten.flatten_trace(json.loads((FIX / name).read_text()))["runs"]:
         assert run["harness_digest"] is None and run["cache_write_tokens"] in (None, 0)
+
+
+# --- KAN-632 -----------------------------------------------------------------------------------------------------
+
+
+def main_session(tmp_path: Path) -> Path:
+    """trace_job.json's main session as hangar's `session_export` writes it: a `session` root over the same turn (same
+    `hangar.run.id`), `hangar.job.id` on the resource, no job events, and the turn's in-turn test run on the turn."""
+    doc = json.loads((FIX / "trace_job.json").read_text())
+    rs = doc["resourceSpans"][0]
+    job = next(s for s in spans_of(doc) if kind(s) == "job")
+    test_run = next(e for e in job["events"] if e["name"] == "test.run")
+    res = {a["key"]: a for a in rs["resource"]["attributes"]} | {
+        a["key"]: a for a in kv({"hangar.export.scope": "session", "hangar.session.name": "main"})}
+    rs["resource"]["attributes"] = list(res.values())
+    for span in spans_of(doc):
+        if span is job:
+            span.update(spanId="5e55" * 4, name="invoke_workflow hangar.session", events=[],
+                        attributes=kv({"hangar.kind": "session", "hangar.environment": "plain"}))
+        elif span.get("parentSpanId") == job["spanId"] or kind(span) == "turn":
+            span["parentSpanId"] = "5e55" * 4
+            span["events"] = [*span.get("events", []), test_run]
+    path = tmp_path / "trace_session_main.json"
+    path.write_text(json.dumps(doc))
+    return path
+
+
+@pytest.mark.usefixtures("no_proxy")
+@pytest.mark.parametrize("how", ["rest", "file"])
+@pytest.mark.parametrize("order", [("job", "session"), ("session", "job")])
+def test_a_job_and_its_main_session_store_each_run_once(tmp_path: Path, how: str, order: tuple[str, str]) -> None:
+    """The job's copy wins in either order (its runs carry the job's state, verify and PR); another session's part
+    stays as it was."""
+    job, session, other = FIX / "trace_job.json", main_session(tmp_path), FIX / "trace_session_good.json"
+    manifest = FIX / "manifest_turn.json"
+    routes = {"/api/jobs/job-fixture01/trace": job, "/api/jobs/job-fixture01/manifest?turn=1": manifest,
+              "/api/sessions/main/trace": session, "/api/sessions/main/manifest?turn=1": manifest,
+              "/api/sessions/s1/trace": other}
+    plane, want = str(tmp_path / "plane"), str(tmp_path / "want")
+    with Recorded(routes) as hangar:
+        args = {"job": ["job", "job-fixture01"], "session": ["session", "main"], "other": ["session", "s1"]}
+        args = {k: [*v, "--hangar", hangar.url] for k, v in args.items()}
+        if how == "file":
+            args = {"job": ["file", str(job), "--manifest", str(manifest)],
+                    "session": ["file", str(session), "--manifest", str(manifest)], "other": ["file", str(other)]}
+        for what in ("other", *order):
+            ingest(*args[what], "--out", plane)
+        for what in ("other", "job"):
+            ingest(*args[what], "--out", want)
+    assert tables(Path(plane)) == tables(Path(want))
+    assert {p.split("/")[1] for p in parts(Path(plane))} == {"part-job-job-fixture01.parquet",
+                                                             "part-session-ses-09a5e19b.parquet"}
+    for t in schema.TABLES:  # every run's rows sit in one part, and the main session's part is gone
+        job_ids, other_ids, main_ids = ({r["run_id"] for r in schema.read_part(t, plane, f"part-{u}")}
+                                        for u in ("job-job-fixture01", "session-ses-09a5e19b", "session-ses-fixture01"))
+        assert not job_ids & other_ids and not main_ids, t
+    con = connect(plane)
+    assert con.sql("select run_id, source, job_state, pr_url is not null from runs order by 1").fetchall() == [
+        ("run-1", "session", None, False), ("run-j1", "job", "succeeded", True)]
+
+
+def test_a_session_alone_keeps_its_rows_and_its_job_s_runs_lack_the_job_s_state(tmp_path: Path) -> None:
+    out = ingest("file", str(main_session(tmp_path)), "--out", str(tmp_path / "plane"))
+    assert out.startswith("session-ses-fixture01: 1 runs")
+    con = connect(str(tmp_path / "plane"))
+    assert con.sql("select run_id, job_state, verify_passed from runs").fetchall() == [("run-j1", None, None)]
+    assert con.sql("select count(*) from test_cases where run_id = 'run-j1'").fetchone() == (1,)

@@ -4,7 +4,7 @@ job's or session's trace over REST or from a saved file, into the local `flightd
 REST ingest first writes the same files `hangar experiment export` writes, streamed to `<out>/raw/<id>/`, then reads
 them like an export, so both paths produce identical rows and nothing large is held in memory. Each ingest unit (an
 experiment, a job, a session) owns one Parquet part per table and day; re-ingesting replaces its rows by `run_id`, so
-it adds no duplicates.
+it adds no duplicates, and a job's run ingested with its session too is stored once (`write_unit`).
 """
 
 from __future__ import annotations
@@ -58,8 +58,7 @@ def _get(base: str, path: str, token: str | None, dest: Path | None = None, miss
 def fetch_experiment(exp_id: str, base: str, token: str | None, dest: Path) -> Path:
     """Write an experiment's index and its trials' manifest/trace files to `dest`, in `hangar experiment export`'s
     layout (`index.json`, `trials/<task>__<variant>__<n>[~<attempt>]/{manifest,trace}.json`)."""
-    q = urllib.parse.quote
-    index = _get(base, f"/api/experiments/{q(exp_id, safe='')}", token)
+    index = _get(base, f"/api/experiments/{urllib.parse.quote(exp_id, safe='')}", token)
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "index.json").write_text(json.dumps(index, indent=1), encoding="utf-8")
     for t in index.get("trials") or []:
@@ -96,9 +95,8 @@ def read_export(d: Path) -> Tables:
     validate(index, "experiment.schema.json", f"{d}/index.json")
     for problem in pin_problems(index):  # hangar's model rule, as `experiment run` and `status` apply it
         typer.secho(f"warning: {index.get('id')}: {problem}", fg="yellow", err=True)
-    out: Tables = {name: [] for name in schema.TABLES}
     exp = flatten.flatten_experiment(index)
-    out["grades"] = exp["grades"]
+    out: Tables = {name: [] for name in schema.TABLES} | {"grades": exp["grades"]}
     seen: set[str] = set()
     for run in exp["runs"]:
         tdir = d / "trials" / run["run_id"].removeprefix(f"{index['id']}/").replace("/", "__")
@@ -149,13 +147,20 @@ def read_trace_file(trace: Path, manifests: list[Path]) -> tuple[list, Tables]:
 
 
 def write_unit(tables: Tables, out: str, unit: str, *legacy: str) -> dict[str, int]:
-    """Merge one unit's rows into `out`, replacing rows with a re-ingested `run_id` in its part and `legacy` ones'."""
-    parts = list(dict.fromkeys("part-" + re.sub(r"[^A-Za-z0-9._-]", "_", u) for u in (unit, *legacy)))
+    """Merge one unit's rows into `out`, replacing rows of a re-ingested `run_id` in its part and `legacy` ones'. A run
+    is kept once: a job takes its runs out of session parts, and a session skips those a job holds (richer rows)."""
+    on_disk = sorted({p.stem for p in Path(out).glob("*/dt=*/part-*.parquet")})
+    held = {r["run_id"] for p in on_disk if p.startswith("part-job-") and unit.startswith("session-")
+            for name in tables for r in schema.read_part(name, out, p)}
+    ids = {r["run_id"] for rows in tables.values() for r in rows}  # every table's: a run's rows move together
+    tables = {name: [r for r in rows if r["run_id"] not in held] for name, rows in tables.items()}
+    parts = ["part-" + re.sub(r"[^A-Za-z0-9._-]", "_", u) for u in (unit, *legacy)]
+    parts += [p for p in on_disk if p.startswith("part-session-") and unit.startswith("job-")]
     for name, rows in tables.items():
-        new = {r["run_id"] for r in rows}
-        for i, part in enumerate(parts):  # a legacy part keeps its other rows; with none left, its files go
-            kept = [r for r in schema.read_part(name, out, part) if r["run_id"] not in new]
-            schema.write_partitioned(name, kept + ([] if i else rows), out, part)
+        for i, part in enumerate(dict.fromkeys(parts)):  # another part keeps its other rows; with none, its files go
+            old = schema.read_part(name, out, part)
+            if len(kept := [r for r in old if r["run_id"] not in ids]) < len(old) or not i:
+                schema.write_partitioned(name, kept + ([] if i else rows), out, part)
     return {name: len(rows) for name, rows in tables.items()}
 
 
