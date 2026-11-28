@@ -1,7 +1,9 @@
 # How should later trace-learning evaluations avoid leakage?
 
-This is a design for a later evaluation, not permission to run it or evidence of generalization.
-It preserves KAN-249's simple baselines and KAN-31's cost-primary decision gate. No threshold or spending allowance is introduced.
+This note designs a later trace-learning evaluation; it describes no enabled feature, and is neither permission to run it
+nor evidence of generalization.
+
+It preserves the simple baselines and the first decision's cost-primary gate ([ADR 0011](../decisions/0011-first-decision-plugin-ab.md)). No threshold or spending allowance is introduced.
 
 ## Separate evidence layers
 
@@ -65,8 +67,10 @@ Pre-register numerical criteria, sample size and budgets only after separate app
 A generalization claim needs held-out evidence beyond repaired examples, both simple baselines and the applicable shortcut controls.
 Leakage, missing controls or policy violations invalidate that claim.
 
-KAN-25's twenty human-labelled failures remain separate human work. Synthetic fixtures cannot replace them.
-Neither this protocol nor passing integrity tests authorizes paid evaluation, model training, private uploads, worker activation or changes to KAN-31's decision rule.
+The twenty human-labelled failures remain separate human work. Synthetic fixtures cannot replace them.
+Neither this protocol nor passing integrity tests authorizes paid evaluation, model training, private uploads, worker activation or changes to the first decision's rule.
+
+Tracking: KAN-249 (simple baselines), KAN-31 (decision gate and rule), KAN-25 (human-labelled failures).
 
 ## Next
 

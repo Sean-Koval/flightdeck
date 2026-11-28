@@ -1,14 +1,12 @@
 # Evaluator evidence contract: first slice
 
-This structural contract is not an enabled feature. Scope and adoption gates are in
-[proposed ADR 0007](decisions/0007-evaluator-contract-foundation.md).
+This note proposes a structural contract and synthetic tests; it describes no enabled feature, private-run evaluation
+or live decision path.
 
 ## Intended outcome
 
 Let deterministic tests, process judges, and future learned-policy evaluators report evidence without hard-coding an
 engine. Reviewers must identify evaluated input, coverage, and outcome comparability.
-
-This slice builds only a structural contract and synthetic tests, not private-run evaluation or a live decision path.
 
 ## Contract boundary
 
@@ -50,7 +48,7 @@ Adapters must preserve unknown completeness until reconciling exact input. Malfo
 
 ## Small implementation tasks
 
-1. Record bounded owner approval and independent review; keep ADR0005 and #20 intact.
+1. Record bounded owner approval and independent review; keep ADR 0005 and the first decision intact.
 2. Add the versioned schema under `schemas/evaluation/` with the existing `jsonschema` dependency.
 3. Add synthetic fixtures under `tests/fixtures/evaluation/`; write deterministic tests first using the matrix below.
 4. Verify focused/aggregate checks, privacy/boundary guards, and source budget; report skipped/blocked stages separately.
@@ -63,7 +61,7 @@ Adapters must preserve unknown completeness until reconciling exact input. Malfo
 
 Evaluator, candidate, and training-job approvals remain separate. Training eligibility separately excludes invalid or
 contaminated tasks, infrastructure errors, missing probabilities, and insufficient evidence. No exporter is implemented.
-The #20 route B comparison and human-reviewed guardrails stay untouched; report verdicts are not promotion eligibility.
+The first decision's route B comparison and human-reviewed guardrails stay untouched; report verdicts are not promotion eligibility.
 
 ## Test matrix
 
@@ -83,3 +81,11 @@ production validation must reject them before ingestion.
 This slice uses main `759eb1b05dc41a50a3153156b9a773d2a1ec7d1c`, including FDK report labels and theme-v14.
 It changes no runtime source, dependency, CLI/report behavior, Parquet table, or existing judge/comparison format.
 The measured source count remains 3,784 of the 3,785 cap; broader implementation and promotion gates remain intact.
+
+Tracking: flightdeck #20 (first decision).
+
+## Next
+
+<div class="af-next" markdown>
+- [Proposed ADR 0007](decisions/0007-evaluator-contract-foundation.md) Scope and adoption gates.
+</div>
