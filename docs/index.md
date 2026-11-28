@@ -59,7 +59,7 @@ finishes, so nobody moves the goalposts. [Reports](reports.md#pre-registration) 
   <div class="af-tile"><small>Sees</small><strong>About 15 points</strong> At 500 trials a month. Smaller changes show through cost, tool calls and behavior specs.</div>
 </div>
 
-[What flightdeck can tell you](statistics.md#what-flightdeck-can-tell-you) has the numbers behind "about 15 points".
+[What flightdeck can tell you](statistics-power.md) has the numbers behind "about 15 points".
 
 ## Where it sits
 

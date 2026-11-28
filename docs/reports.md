@@ -44,8 +44,9 @@ powered off. Its options:
 
 ### 1. The verdict is the headline
 
-In plain words from the pre-registered rule (below), with the numbers beside it: "candidate is non-inferior to control
-on resolved: −2.0 pp (95% CI −4.0 to +1.0, margin −5.0)", or "No decision: underpowered". Without a valid
+In plain words from the [pre-registered rule](#pre-registration), with the numbers beside it. For example:
+"candidate is non-inferior to control on resolved: −2.0 pp (95% CI −4.0 to +1.0, margin −5.0)". Or
+"No decision: underpowered". Without a valid
 `decision.yaml` the headline is *No verdict*, and the numbers follow anyway.
 
 ### 2. One line on the experiment
@@ -97,7 +98,7 @@ A worked example is `flightdeck/decision.yaml` in the
 −0.05, at least 10 tasks. It sits next to `flightdeck/suite.yaml` and its specs; add a task before its `--dry-run`
 works (`flightdeck task new flightdeck/tasks/<id>`).
 
-Choose the margin with the [power table](statistics.md#what-flightdeck-can-tell-you) in mind. With 50 tasks ×
+Choose the margin with the [power table](statistics-power.md) in mind. With 50 tasks ×
 3 trials and no real change, a −0.05 margin gives a verdict only about one time in five.
 
 ### When the rule counts
@@ -119,22 +120,8 @@ No decision.
 
 ## Posting
 
-`--post owner/repo#n` (on `report experiment`) or `report post --to` creates one comment on that PR or issue, or
-updates it in place. The comment starts with a hidden marker, `<!-- flightdeck:report:<experiment> -->`.
-
-The token comes from `GITHUB_TOKEN`: a fine-grained token with `issues:write` / `pull_requests:write` on the target
-repo, kept in the operator's environment. Posting is flightdeck's only GitHub write.
-
-Before posting, the text is re-scanned with the data plane's secret patterns; a match refuses the post.
-
-Comments are clipped to GitHub's 65,536-character limit, with a link to the full report. `--full-url` takes an
-`https://` URL, such as the report committed to the private data repository. `--gist` makes a secret gist of it with
-the same token, which then needs the `gist` scope.
-
-Without either, the comment says the full report is not linked; it never points at a local path.
-
-Reports on public repositories must not quote private team code. The default report has counts and intervals only;
-per-task rows and trial links need `--details`.
+`--post owner/repo#n` or `report post --to` creates one comment on that PR or issue, or updates it in place.
+[Posting a report](report-posting.md) has the token, the secret scan and the size limit.
 
 ## Next
 

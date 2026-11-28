@@ -1,15 +1,4 @@
 {
-  "docs/concepts.md": {
-    "words": 884
-  },
-  "docs/contracts.md": {
-    "long_paragraphs": 1,
-    "long_sentences": 5,
-    "words": 1487
-  },
-  "docs/data-plane.md": {
-    "words": 1014
-  },
   "docs/decisions/0001-boundary-with-hangar.md": {
     "long_paragraphs": 2,
     "long_sentences": 1
@@ -40,16 +29,5 @@
   },
   "docs/knowledge-evals.md": {
     "long_sentences": 1
-  },
-  "docs/metrics.md": {
-    "long_sentences": 1,
-    "words": 914
-  },
-  "docs/reports.md": {
-    "long_sentences": 1,
-    "words": 752
-  },
-  "docs/statistics.md": {
-    "words": 1356
   }
 }

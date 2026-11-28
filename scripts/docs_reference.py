@@ -154,15 +154,14 @@ def parquet_columns() -> str:
     from flightdeck.dataplane import schema
 
     out = [BEGIN, "", f"Every table also has `run_id`, `source` and `dt` (`{schema.VERSION}`; `dt` is the partition, "
-           "in the path). Columns are text unless a type is given.", ""]
+           "in the path). A column with no type is text. Open a table for its columns.", ""]
     for title, tables in (("Flattened from hangar", schema.TABLES), ("From the outbox and GitHub", schema.OUTBOX),
                           ("Written by flightdeck", schema.DERIVED)):
-        out += [f"| {title} | Columns |", "| --- | --- |"]
-        for name, sch in tables.items():
-            cols = [f"`{f.name}`" + (f" {ARROW[str(f.type)]}" if ARROW[str(f.type)] else "")
-                    for f in sch if f.name not in ("run_id", "source", "dt")]
-            out.append(f"| `{name}` | {', '.join(cols)} |")
-        out.append("")
+        out += [f"**{title}**", ""]
+        for name, sch in tables.items():  # one row per column, so a reader finds one name without reading a line of 50
+            cols = [f"| `{f.name}` | {ARROW[str(f.type)]} |" for f in sch if f.name not in ("run_id", "source", "dt")]
+            out += ['<details markdown="1">', f"<summary><code>{name}</code>: {len(cols)} columns</summary>", "",
+                    "| Column | Type |", "| --- | --- |", *cols, "", "</details>", ""]
     return "\n".join(out + [END])
 
 
