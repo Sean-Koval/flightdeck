@@ -601,8 +601,8 @@ def flow_weekly() -> str:
         d.step(24, 52 + 60 * i, 200, name, sub, 44)
         d.edge(f"M224 {74 + 60 * i} H260")
     d.box(264, 52, 192, 164, "", "weekly.sql", ("one DuckDB view per", "metric, over the", "data plane"), "hub")
-    d.box(496, 52, 200, 164, "", "latest.json", ("flightdeck.weekly/v1.", "hangar's standup line", "and digest read it,",
-                                                 "never computing", "their own"))
+    d.box(496, 52, 200, 164, "", "latest.json", ("flightdeck.weekly/v1.", "hangar's standup line",
+                                                 "and digest read it,", "never computing", "their own"))
     d.edge("M456 134 H492")
     return d.svg("The weekly scorecard: hangar's outbox fills the runs and job_events tables and GitHub REST fills "
                  "prs; weekly.sql holds one DuckDB view per metric over them, and writes latest.json in "
