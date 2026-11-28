@@ -6,6 +6,10 @@ checklist ([agent-factory: Releasing](https://sean-koval.github.io/agent-factory
 
 ## Unreleased
 
+## v1.0.0-rc.1: the suite 1.0 release candidate
+
+The release candidate for suite 1.0 (KAN-141, KAN-239). It carries everything merged since v0.1.0.
+
 - **Ingest:** `ingest job` and `ingest session` check other units' parts by their `run_id` column alone, in one
   scan. A job reads and rewrites only the session parts that hold its runs. On a synthetic plane of 500 units over
   30 days, each write takes about 0.3 s instead of 4 to 5 s (KAN-633).
@@ -18,10 +22,6 @@ checklist ([agent-factory: Releasing](https://sean-koval.github.io/agent-factory
   input hangar cut to its 200-character preview counts in the new `process_metrics.clipped_calls`, and the report says how many
   trials had one. Still `flightdeck.parquet/v1`: a data plane written before a column was added still opens, and
   that column reads as null ([Process metrics](https://sean-koval.github.io/flightdeck/process-metrics/), KAN-274).
-
-## v1.0.0-rc.1: the suite 1.0 release candidate
-
-The release candidate for suite 1.0 (KAN-141, KAN-239). It carries everything merged since v0.1.0.
 
 - **Metrics:** step labels mark SDLC steps (`pr`, `ci_wait`, `review`, `tracker`) from MCP tool names and `gh`, and
   `process_metrics` counts them as `pr_steps`, `ci_wait_steps`, `review_steps` and `tracker_steps`
