@@ -124,6 +124,28 @@ def test_through_fsspec_its_runs_leave_ingest_s_job_and_session_parts_of_any_day
         mem.rm(f"/{box}-{at}", recursive=True)
 
 
+def test_through_fsspec_its_test_runs_leave_ingest_s_job_and_session_parts(tmp_path: Path) -> None:
+    """KAN-637: a job's own test rows (`run_id` = job id) lose the test runs the compactor wrote, by `test_run_id`;
+    a row without one, another test run and an experiment's copy stay."""
+    src, local, mem, box = outbox(tmp_path / "outbox"), tmp_path / "plane", fsspec.filesystem("memory"), tmp_path.name
+    for part, tests in (("part-job-job-7", ["tr1", None, "tr-other"]), ("part-session-ses-9", ["tr1"]),
+                        ("part-experiment-e", ["tr1"])):
+        schema.write_partitioned("test_cases", [{"run_id": part[5:], "source": "job", "dt": NEXT, "test_run_id": t}
+                                                for t in tests], str(local), part)
+    for root, at in ((src, "box"), (local, "plane")):
+        for p in root.rglob("*"):
+            if p.is_file():
+                mem.pipe_file(f"/{box}-{at}/{p.relative_to(root)}", p.read_bytes())
+    compact.compact_date(f"memory://{box}-box", f"memory://{box}-plane", DAY)
+    parts = {p.rsplit("/", 1)[1]: sorted(map(str, pq.read_table(mem.open(p))["test_run_id"].to_pylist()))
+             for p in mem.glob(f"/{box}-plane/test_cases/dt=*/part-*-*.parquet")}
+    assert parts == {"part-job-job-7.parquet": ["None", "tr-other"], "part-experiment-e.parquet": ["tr1"]}
+    assert sorted(pq.read_table(mem.open(f"/{box}-plane/test_cases/dt={DAY}/part-0.parquet"))["test_run_id"]
+                  .to_pylist()) == ["tr1", "tr1"]  # the outbox's: one per run
+    for at in ("box", "plane"):
+        mem.rm(f"/{box}-{at}", recursive=True)
+
+
 def test_compactor_needs_no_hangar_endpoint() -> None:
     tree = ast.parse((SRC / "compact.py").read_text(encoding="utf-8"))
     names = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}

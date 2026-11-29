@@ -408,7 +408,7 @@ def test_a_run_in_the_outbox_and_ingested_is_stored_once_the_compactor_s(tmp_pat
     """The compactor's copy wins in either order: its `part-0` holds the run's rows in every table. The rows of the
     job itself (`run_id` = job id), which the outbox has no copy of, stay in ingest's part, as does another session."""
     src, day, manifest = tmp_path / "outbox", "2026-11-03", str(FIX / "manifest_turn.json")
-    write_run(src, day, "ses-fixture01", "run-j1", job="job-fixture01")
+    write_run(src, day, "ses-fixture01", "run-j1", job="job-fixture01", test_run_id="tr-verify1")  # its after-turn
     write_run(src, day, "ses-2", "run-00000002", job="job-8")
     trace = str(FIX / "trace_job.json" if unit == "job" else main_session(tmp_path))
     args = {"compact": ["compact", "--date", day, "--lookback", "0", "--input", str(src)],
@@ -431,4 +431,28 @@ def test_a_run_in_the_outbox_and_ingested_is_stored_once_the_compactor_s(tmp_pat
         for t in schema.TABLES:
             assert {r["run_id"] for r in schema.read_part(t, plane, part)} <= {"job-fixture01"}, t
         assert con.sql("select count(*) from spans where run_id = 'job-fixture01'").fetchone() == (1,)
+        # KAN-637: the job's verify run (its test.run and test.case) is the outbox's tests.json copy, stored once
+        assert con.sql("select test_run_id, run_id, count(*) from test_cases group by all order by 1").fetchall() == [
+            *[("tr-agent1", "job-fixture01", 1)] * (unit == "job"), ("tr-verify1", "run-j1", 1),
+            ("tr1", "run-00000002", 1)]
     assert got[("compact", unit)] == got[(unit, "compact")]
+
+
+# --- KAN-637 -----------------------------------------------------------------------------------------------------
+
+
+def test_a_job_or_session_skips_the_test_runs_part_0_holds_by_test_run_id(tmp_path: Path) -> None:
+    """A job's or session's test rows whose `test_run_id` the compactor's `part-0` holds are dropped; a row without
+    one, another test run and every other table stay. An experiment keeps them all."""
+    plane, day = str(tmp_path / "plane"), "2026-11-03"
+    schema.write_partitioned("test_cases", [{"run_id": "run-1", "source": "job", "dt": day, "test_run_id": t}
+                                            for t in ("tr-a", None)], plane, "part-0")
+    for unit in ("job-j", "session-s", "experiment-e"):
+        rows = {"runs": [{"run_id": unit, "source": "job", "dt": day}],
+                "test_cases": [{"run_id": unit, "source": "job", "dt": day, "test_run_id": t, "case_name": c}
+                               for t, c in (("tr-a", None), ("tr-a", "test_x"), (None, None), ("tr-b", None))]}
+        counts = write_unit(rows, plane, unit)
+        kept = sorted(str(r["test_run_id"]) for r in schema.read_part("test_cases", plane, f"part-{unit}"))
+        want = ["None", "tr-a", "tr-a", "tr-b"] if unit.startswith("experiment") else ["None", "tr-b"]
+        assert (counts, kept) == ({"runs": 1, "test_cases": len(want)}, want), unit
+        assert [r["run_id"] for r in schema.read_part("runs", plane, f"part-{unit}")] == [unit]
