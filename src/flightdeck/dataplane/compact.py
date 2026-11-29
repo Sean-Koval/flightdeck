@@ -80,14 +80,15 @@ def write_partition(fs: Any, root: str, name: str, day: str, rows: list[flatten.
     fs.mv(path + ".tmp", path)
 
 
-def sweep(fs: Any, root: str, ids: set[str]) -> None:
-    """Take runs it wrote out of ingest's job and session parts, any day's: the compactor's copy wins (KAN-635)."""
-    if paths := [p for p in fs.glob(f"{root}/*/dt=*/part-*.parquet") if "/part-job-" in p or "/part-session-" in p]:
-        held = ds.dataset(paths, filesystem=fs).to_table(["__filename"], filter=ds.field("run_id").isin(sorted(ids)),
+def sweep(fs: Any, root: str, ids: set[str], key: str = "run_id", table: str = "*") -> None:
+    """Take rows with a `key` it wrote out of `table` in ingest's job and session parts, any day's: its copy wins."""
+    paths = fs.glob(f"{root}/{table}/dt=*/part-*.parquet")
+    if paths := [p for p in paths if "/part-job-" in p or "/part-session-" in p]:
+        held = ds.dataset(paths, filesystem=fs).to_table(["__filename"], filter=ds.field(key).isin(sorted(ids)),
                                                           use_threads=False)  # threads over fsspec can abort at exit
         for name, day, part in sorted({tuple(p.rsplit("/", 3)[1:]) for p in held["__filename"].to_pylist()}):
             rows = pq.read_table(f"{root}/{name}/{day}/{part}", filesystem=fs, use_threads=False).to_pylist()
-            write_partition(fs, root, name, day.removeprefix("dt="), [r for r in rows if r["run_id"] not in ids], part)
+            write_partition(fs, root, name, day.removeprefix("dt="), [r for r in rows if r[key] not in ids], part)
 
 
 def compact_date(src: str, out: str, day: str, rebuild: bool = False) -> dict[str, int] | None:
@@ -132,7 +133,8 @@ def compact_date(src: str, out: str, day: str, rebuild: bool = False) -> dict[st
     tables["job_events"] = [_event_row(load(p)) for p in sorted(events)]
     for name, rows in tables.items():
         write_partition(ofs, oroot, name, day, rows)
-    sweep(ofs, oroot, {r["run_id"] for r in tables["runs"]})
+    sweep(ofs, oroot, {r["run_id"] for r in tables["runs"]})  # its runs (KAN-635), then its test runs (KAN-637)
+    sweep(ofs, oroot, {r["test_run_id"] for r in tables["test_cases"]} - {None}, "test_run_id", "test_cases")
     objects = {p: {**i, "sha256": sha.get(p)} for p, i in listing.items()}
     ofs.makedirs(f"{oroot}/_compactor", exist_ok=True)
     ofs.pipe_file(record, json.dumps({"date": day, "listing": listing, "objects": objects, "schema": schema.VERSION},

@@ -6,6 +6,9 @@ checklist ([agent-factory: Releasing](https://sean-koval.github.io/agent-factory
 
 ## Unreleased
 
+- **Data plane:** a job's after-turn test run, compacted and ingested, is stored once in `test_cases`, the outbox's
+  copy, in either order. `ingest job` and `ingest session` skip the test runs the compactor's `part-0` holds, and
+  `flightdeck compact` takes its test runs out of ingest's job and session parts, by `test_run_id` ([The compactor](https://sean-koval.github.io/flightdeck/compactor/#ingests-copies), KAN-637).
 - **Data plane:** a run both in hangar's outbox and ingested as a job or session is stored once, the compactor's
   copy, in either order. `ingest job`, `ingest session` and `ingest file` skip the runs the compactor's `part-0`
   holds, and `flightdeck compact` takes its runs out of ingest's job and session parts ([The compactor](https://sean-koval.github.io/flightdeck/compactor/#ingests-copies), KAN-635).
