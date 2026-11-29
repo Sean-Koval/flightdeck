@@ -16,6 +16,8 @@ flightdeck mutate score mutants.yaml <run-set> --specs specs/team.yaml --data <p
 Over the base variant's hangar overlay (`Variant{skills, skills_remove, instructions, instructions_append,
 approvals}`):
 
+<div class="af-table--names" markdown>
+
 | Operator | Mutants |
 | --- | --- |
 | `drop-skill` | one per skill: the variant's `skills` minus it, or `skills_remove: [name]` for the skills seen in `--data`'s traces when the variant names none |
@@ -23,6 +25,8 @@ approvals}`):
 | `approvals` | `approvals: auto` when the base is `deny-risky` |
 | `noop` | the variant unchanged: a control that must come out equivalent |
 | `drop-hook`, `widen-egress` | not generated, and said so: hooks need harness locks, which `experiment run` [refuses for now](pins.md#harness-versions); hangar fixes egress per experiment, so widening it is a separate experiment |
+
+</div>
 
 ## Plan and run
 

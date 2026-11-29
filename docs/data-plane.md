@@ -70,12 +70,16 @@ JSON Schema:
 [`src/flightdeck/metrics/weekly.schema.json`](https://github.com/Sean-Koval/flightdeck/blob/main/src/flightdeck/metrics/weekly.schema.json),
 additive within v1.
 
+<div class="af-table--names" markdown>
+
 | Field | Meaning |
 | --- | --- |
 | `schema`, `week`, `start`, `end` | `flightdeck.weekly/v1`; the ISO week (`2026-W45`), its Monday and the next Monday (UTC) |
 | `scope` | `{person, repo}`; both null in the shared files |
 | `metrics` | one object per metric in [metrics.md](metrics.md): rates as `{k, n, rate, ci95}` (Wilson 95%; null when `n` is 0), `review_wait` and `green_to_merge` as `{n, p50_h, p90_h}`, the rest as `{n, value}`; `abandon.by_reason` maps reason to count |
 | `trailing` | the four weeks ending with `week`, oldest first, each `{week, metrics}` |
+
+</div>
 
 ## Querying
 

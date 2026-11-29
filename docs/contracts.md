@@ -41,6 +41,8 @@ Every table also has `run_id`, `source` and `dt` (`flightdeck.parquet/v1`; `dt` 
 <details markdown="1">
 <summary><code>runs</code>: 55 columns</summary>
 
+<div class="af-table--names" markdown>
+
 | Column | Type |
 | --- | --- |
 | `job_id` |  |
@@ -99,10 +101,14 @@ Every table also has `run_id`, `source` and `dt` (`flightdeck.parquet/v1`; `dt` 
 | `variant_digest` |  |
 | `variant_description` |  |
 
+</div>
+
 </details>
 
 <details markdown="1">
 <summary><code>spans</code>: 28 columns</summary>
+
+<div class="af-table--names" markdown>
 
 | Column | Type |
 | --- | --- |
@@ -135,10 +141,14 @@ Every table also has `run_id`, `source` and `dt` (`flightdeck.parquet/v1`; `dt` 
 | `approval_by` |  |
 | `attrs` |  |
 
+</div>
+
 </details>
 
 <details markdown="1">
 <summary><code>events</code>: 10 columns</summary>
+
+<div class="af-table--names" markdown>
 
 | Column | Type |
 | --- | --- |
@@ -153,10 +163,14 @@ Every table also has `run_id`, `source` and `dt` (`flightdeck.parquet/v1`; `dt` 
 | `text` |  |
 | `attrs` |  |
 
+</div>
+
 </details>
 
 <details markdown="1">
 <summary><code>manifests</code>: 28 columns</summary>
+
+<div class="af-table--names" markdown>
 
 | Column | Type |
 | --- | --- |
@@ -189,10 +203,14 @@ Every table also has `run_id`, `source` and `dt` (`flightdeck.parquet/v1`; `dt` 
 | `base_sha` |  |
 | `json` |  |
 
+</div>
+
 </details>
 
 <details markdown="1">
 <summary><code>grades</code>: 9 columns</summary>
+
+<div class="af-table--names" markdown>
 
 | Column | Type |
 | --- | --- |
@@ -206,10 +224,14 @@ Every table also has `run_id`, `source` and `dt` (`flightdeck.parquet/v1`; `dt` 
 | `data` |  |
 | `grader_digest` |  |
 
+</div>
+
 </details>
 
 <details markdown="1">
 <summary><code>test_cases</code>: 19 columns</summary>
+
+<div class="af-table--names" markdown>
 
 | Column | Type |
 | --- | --- |
@@ -233,12 +255,16 @@ Every table also has `run_id`, `source` and `dt` (`flightdeck.parquet/v1`; `dt` 
 | `case_outcome` |  |
 | `sha` |  |
 
+</div>
+
 </details>
 
 **From the outbox and GitHub**
 
 <details markdown="1">
 <summary><code>job_events</code>: 16 columns</summary>
+
+<div class="af-table--names" markdown>
 
 | Column | Type |
 | --- | --- |
@@ -259,10 +285,14 @@ Every table also has `run_id`, `source` and `dt` (`flightdeck.parquet/v1`; `dt` 
 | `green_to_merge_seconds` | float |
 | `data` |  |
 
+</div>
+
 </details>
 
 <details markdown="1">
 <summary><code>prs</code>: 11 columns</summary>
+
+<div class="af-table--names" markdown>
 
 | Column | Type |
 | --- | --- |
@@ -278,12 +308,16 @@ Every table also has `run_id`, `source` and `dt` (`flightdeck.parquet/v1`; `dt` 
 | `merge_sha` |  |
 | `reverts` | int |
 
+</div>
+
 </details>
 
 **Written by flightdeck**
 
 <details markdown="1">
 <summary><code>spec_results</code>: 8 columns</summary>
+
+<div class="af-table--names" markdown>
 
 | Column | Type |
 | --- | --- |
@@ -296,10 +330,14 @@ Every table also has `run_id`, `source` and `dt` (`flightdeck.parquet/v1`; `dt` 
 | `knowledge_snapshot` |  |
 | `observation_policy` |  |
 
+</div>
+
 </details>
 
 <details markdown="1">
 <summary><code>trial_reuse</code>: 4 columns</summary>
+
+<div class="af-table--names" markdown>
 
 | Column | Type |
 | --- | --- |
@@ -308,10 +346,14 @@ Every table also has `run_id`, `source` and `dt` (`flightdeck.parquet/v1`; `dt` 
 | `variant` |  |
 | `age_days` | float |
 
+</div>
+
 </details>
 
 <details markdown="1">
 <summary><code>judge_labels</code>: 6 columns</summary>
+
+<div class="af-table--names" markdown>
 
 | Column | Type |
 | --- | --- |
@@ -321,6 +363,8 @@ Every table also has `run_id`, `source` and `dt` (`flightdeck.parquet/v1`; `dt` 
 | `label` | float |
 | `rationale_digest` |  |
 | `status` |  |
+
+</div>
 
 </details>
 
