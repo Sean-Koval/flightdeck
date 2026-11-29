@@ -5,6 +5,8 @@ The hangar interfaces flightdeck reads, how each one is checked, and the schema 
 Only hangar's versioned interfaces and the Parquet data plane, never hangar's database or data directory
 ([ADR-0001](decisions/0001-boundary-with-hangar.md)).
 
+<div class="af-table--names" markdown>
+
 | Interface | What it is | Read by |
 | --- | --- | --- |
 | `hangar.manifest/v1` | The effective harness manifest a turn ran with (hangar [`manifest.schema.json`](https://github.com/Sean-Koval/hangar/blob/main/docs/api/manifest.schema.json)) | `ingest`, `experiment collect`, and the compactor (`manifest.json`), into `manifests` |
@@ -12,6 +14,8 @@ Only hangar's versioned interfaces and the Parquet data plane, never hangar's da
 | `hangar.experiment/v1` | An experiment's index of trials, `GET /api/experiments/{id}` (hangar [`experiment.schema.json`](https://github.com/Sean-Koval/hangar/blob/main/docs/api/experiment.schema.json)) | `ingest experiment`, `ingest export`, `experiment status` and `collect`, into `runs`, `grades` |
 | `hangar.run/v1` | One finished run's `run.json` in hangar's GCS outbox (hangar [`outbox.md`](https://github.com/Sean-Koval/hangar/blob/main/docs/api/outbox.md)), with `tests.json` (`hangar.tests/v1`) and, for a trial, `grade.json` (`hangar.grade/v1`) | `compact`, into `runs`, `test_cases`, `grades` |
 | `hangar.job_event/v1` | A fact about a job that arrives after its runs (`pr.open`, `review.first`, `pr.merge`, `pr.close`, `revert`, `abandon`, `label`), under `v1/jobs/{date}/{job_id}/events/` (`$defs.job_event` in `run.schema.json`) | `compact`, into `job_events` |
+
+</div>
 
 How they're checked:
 

@@ -18,11 +18,15 @@ One JSON object per line, one line per tool call:
 {"run_id": "run-1", "seq": 7, "label": "test", "labels": ["test", "edit"]}
 ```
 
+<div class="af-table--names" markdown>
+
 | Field | What |
 | --- | --- |
 | `run_id`, `seq` | The call, as `step_labels` keys it (`seq` is `hangar.seq`) |
 | `label` | The call's main label: the first of its labels in the [taxonomy's order](process-metrics.md#step-labels) |
 | `labels` | Optional: every label the call should carry. Without it, `[label]` |
+
+</div>
 
 Accuracy compares `label`. Precision and recall compare the label sets, so a call that writes and tests counts for
 both `edit` and `test`. A gold call missing from the data plane is counted apart, never as a miss.

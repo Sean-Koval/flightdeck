@@ -7,6 +7,8 @@ covers files, units and results.
 
 A matcher is a mapping; every key in it must hold for an item to match.
 
+<div class="af-table--names" markdown>
+
 | Key | Matches | From |
 | --- | --- | --- |
 | `tool: {kind, ops, mcp: {server, tool}, skill}` | a `tool.call` span | `hangar.tool.kind` (`shell edit read search web mcp skill plan other`), `hangar.shell.ops` (any of `test git.commit git.push pr.open delete`), `hangar.mcp.*`, `gen_ai.skill.name` |
@@ -15,6 +17,8 @@ A matcher is a mapping; every key in it must hold for an item to match.
 | `path: <glob>` | the item's repo-relative path | `hangar.file.repo_path` |
 | `input: <regex>`, `output: <regex>` | the clipped tool input or output (500 characters) | `hangar.tool.input`, `hangar.tool.output` |
 | `where: {field: test}` | a field test | below |
+
+</div>
 
 `where` fields are item columns or a full attribute name such as `hangar.pr.merged_by` or `hangar.verify.passed`.
 The columns: `name`, `tool_kind`, `seq`, `turn`, `path`, `op` (file op), `input`, `output`, `status`, `mcp_server`,
@@ -30,6 +34,8 @@ common subset of Python `re` and RE2 (DuckDB): no lookaround or backreferences.
 
 `assert` holds one operator.
 
+<div class="af-table--names" markdown>
+
 | Operator | Result |
 | --- | --- |
 | `never: M` | fail if any item matches |
@@ -40,6 +46,8 @@ common subset of Python `re` and RE2 (DuckDB): no lookaround or backreferences.
 | `each: B`, `requires_prior: A`, `within: {seq: N}` or `{turns: N}` | for every B an A earlier in order and at most N log positions (or turns) before it; `not_applicable` without a B |
 | `all: {paths: {from: [file.change, diff.files], ignore: <glob or list>}, match: <glob or list>}` | every path matches; a `file.change` outside the checkout has no repo path and fails. `ignore` skips a `file.change` whose `hangar.file.path` matches; `{job_id}` in it is the job's id. `not_applicable` with no paths |
 | `any: {paths: {from: [...]}, match: <glob or list>}` | at least one path matches (a delivered file, for ai-dlc's `path-committed`); `not_applicable` with no paths |
+
+</div>
 
 ## Order
 

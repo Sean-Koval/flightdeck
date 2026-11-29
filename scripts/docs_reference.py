@@ -112,6 +112,11 @@ def row(p: Any) -> str:
     return f"| {name} | {kind} | {default} | {env} | {md(getattr(p, 'help', None))} |"
 
 
+def names(table: list[str]) -> list[str]:
+    """A table whose first column is a code name, in Airframe's wrapper for phone name rows (opt-in from theme-v20)."""
+    return ['<div class="af-table--names" markdown>', "", *table, "", "</div>"]
+
+
 def cli_reference() -> str:
     import typer.main
 
@@ -146,7 +151,7 @@ def cli_reference() -> str:
                     "| --- | --- | --- | --- | --- |", *map(row, params)]
     out += ["", "## Environment", "",
             "Besides the options' environment variables above, flightdeck reads these directly:", "",
-            "| Variable | Used for |", "| --- | --- |", *(f"| `{k}` | {v} |" for k, v in ENVIRONMENT)]
+            *names(["| Variable | Used for |", "| --- | --- |", *(f"| `{k}` | {v} |" for k, v in ENVIRONMENT)])]
     return "\n".join(out) + "\n"
 
 
@@ -161,7 +166,7 @@ def parquet_columns() -> str:
         for name, sch in tables.items():  # one row per column, so a reader finds one name without reading a line of 50
             cols = [f"| `{f.name}` | {ARROW[str(f.type)]} |" for f in sch if f.name not in ("run_id", "source", "dt")]
             out += ['<details markdown="1">', f"<summary><code>{name}</code>: {len(cols)} columns</summary>", "",
-                    "| Column | Type |", "| --- | --- |", *cols, "", "</details>", ""]
+                    *names(["| Column | Type |", "| --- | --- |", *cols]), "", "</details>", ""]
     return "\n".join(out + [END])
 
 

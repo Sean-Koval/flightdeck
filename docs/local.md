@@ -53,6 +53,8 @@ model trials belong on hangar ([ADR 0008](decisions/0008-cleanup-after-the-ports
 A local run set reads like a hangar experiment to `stats compare`, reports and specs (`experiment_id` = the run set
 id):
 
+<div class="af-table--names" markdown>
+
 | Table | From |
 | --- | --- |
 | `runs` | one per trial: `outcome` `succeeded` (the attempt completed), `failed` (`outcome_class = infra_error` when provisioning, staging or a resource limit failed; else timeout, cancellation or damaged evidence, in `reason`); `diff_files` from the Git observer; `truncated` when the attempt or the observation is incomplete, so specs answer `unknown` rather than pass |
@@ -60,6 +62,8 @@ id):
 | `spans` | one `tool.call` per deterministic step (`tool_kind` `shell`, or `edit` for a file write). Each has hangar's `tool_kind` and `shell_ops` (ported from hangar's `traces.py`) and `seq` in order |
 | `events` | one `git.commit` per post-anchor commit the Git observer confirms, placed after the step that made it |
 | `test_cases` | one trusted `test.run` per deterministic step whose command is a test (`total` from unittest's or pytest's summary) |
+
+</div>
 
 Trust follows hangar's rule. A `test.run` is trusted because the controller ran the command and read its result,
 which the agent can't fake.

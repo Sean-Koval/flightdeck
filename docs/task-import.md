@@ -35,6 +35,8 @@ for you to fill with the hangar overlay that makes each arm what ai-dlc meant (w
 
 The command prints the mapping as a table. Assertions map like this, and any other kind fails the import:
 
+<div class="af-table--names" markdown>
+
 | ai-dlc assertion | Becomes |
 | --- | --- |
 | `hidden-tests` | the task's grader (`tests/`) |
@@ -44,6 +46,8 @@ The command prints the mapping as a table. Assertions map like this, and any oth
 | `artifact-present` | `any` changed or delivered file matches `expect` (refused without `expect`) |
 | quality dimension (`human-review`) | a spec with no `assert` and a `pending` note: always `unknown` until a person records it, or a [calibrated judge](judges.md) |
 | `checkpoints` | dropped, and listed: ai-dlc never observed them |
+
+</div>
 
 `diff.files` is the delivered diff on hangar, and the committed plus uncommitted paths on the local runner. So
 `path-committed` means "would be delivered".

@@ -5,6 +5,8 @@ The functions behind every number flightdeck prints, and the PPI estimate judges
 
 ## Functions
 
+<div class="af-table--names" markdown>
+
 | Function | What | Use |
 | --- | --- | --- |
 | `wilson(k, n)` | Wilson score interval for a rate | Per-arm resolve rates. `wilson(0, 10)` upper ≈ 0.278 |
@@ -16,6 +18,8 @@ The functions behind every number flightdeck prints, and the PPI estimate judges
 | `dollars_per_resolved(per_task)` | Total cost / resolved count (ratio of sums), task bootstrap | Cost efficiency. Trials with unknown cost are excluded and counted |
 | `mcnemar_discordant(pairs)` | Concordant and discordant task counts, exact McNemar p | Reported with every outcome comparison; feeds adaptive allocation later |
 | `cohen_kappa(pairs)` | Cohen's κ for two raters' binary labels | Rater agreement on the knowledge gold set; [judges](judges.md)' calibration |
+
+</div>
 
 Every result is an `Interval` carrying its estimate, bounds, level, number of tasks and trials, the seed, and a note.
 Fewer than 10 paired tasks is labelled "underpowered: do not decide on this". No p-value is reported without its
