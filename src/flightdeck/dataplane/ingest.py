@@ -22,9 +22,10 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
+import fsspec
 import typer
 
-from flightdeck.dataplane import flatten, schema
+from flightdeck.dataplane import compact, flatten, schema
 from flightdeck.runners.hangar import pin_problems
 
 DEFAULT_OUT = "~/.flightdeck/data"
@@ -149,7 +150,8 @@ def write_unit(tables: Tables, out: str, unit: str, *legacy: str) -> dict[str, i
     """Merge one unit's rows into `out`, replacing rows of a re-ingested `run_id` in its part and `legacy` ones'. Work
     stored twice is kept once, by `rank`: the compactor's `part-0` (the outbox's copy), an experiment's (it owns its
     trials' jobs), a job's (richer rows), a session's. A unit takes such rows out of lower parts and skips those a
-    higher one holds; a job or session an experiment holds is skipped whole, with a notice (None: nothing written)."""
+    higher one holds; a job or session an experiment holds is skipped whole, with a notice (None: nothing written).
+    An experiment also takes its trials' jobs' `runs` and `grades` rows out of `part-0`: its judgments win there."""
     kind, rank = unit.partition("-")[0], {"session": 0, "job": 1, "experiment": 2, "0": 3}  # which copy is kept
     files = [str(p) for k in rank if kind in rank and k != kind for name in tables  # part-0, experiments: runs only
              if name == "runs" or rank[k] < 2 for p in Path(out).glob(f"{name}/dt=*/part-{k}*.parquet")]
@@ -160,6 +162,9 @@ def write_unit(tables: Tables, out: str, unit: str, *legacy: str) -> dict[str, i
     jobs = {r.get("job_id") for rows in tables.values() for r in rows} - {None}  # the hangar jobs its rows are of
     if trial := min((r for p, r, j in found if j in jobs and p.startswith("part-experiment-")), default=None):
         return typer.secho(f"{unit}: skipped, experiment trial {trial} holds its job -> {out}", fg="yellow", err=True)
+    if kind == "experiment" and (won := {r for p, r, j in found if p == "part-0" and j in jobs}):
+        for name in ("runs", "grades"):  # KAN-636; the compactor drops them too when it recompacts their date
+            compact.sweep(fsspec.filesystem("file"), out, won, table=name, parts=("part-0.",))
     drop = {r for p, r, j in found if rank[p.split("-")[1]] > rank[kind] or (j in jobs and kind == "experiment")}
     ids = drop | {r["run_id"] for rows in tables.values() for r in rows}  # every table's: a run's rows move together
     tables = {name: [r for r in rows if r["run_id"] not in drop and r.get("test_run_id") not in held]

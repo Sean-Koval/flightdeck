@@ -80,15 +80,23 @@ def write_partition(fs: Any, root: str, name: str, day: str, rows: list[flatten.
     fs.mv(path + ".tmp", path)
 
 
-def sweep(fs: Any, root: str, ids: set[str], key: str = "run_id", table: str = "*") -> None:
-    """Take rows with a `key` it wrote out of `table` in ingest's job and session parts, any day's: its copy wins."""
+def sweep(fs: Any, root: str, ids: set[str], key: str = "run_id", table: str = "*",
+          parts: tuple[str, ...] = ("part-job-", "part-session-")) -> None:
+    """Take rows with a `key` in `ids` out of `table`'s `parts`, any day's (default: ingest's job and session ones)."""
     paths = fs.glob(f"{root}/{table}/dt=*/part-*.parquet")
-    if paths := [p for p in paths if "/part-job-" in p or "/part-session-" in p]:
+    if paths := [p for p in paths if any(f"/{part}" in p for part in parts)]:
         held = ds.dataset(paths, filesystem=fs).to_table(["__filename"], filter=ds.field(key).isin(sorted(ids)),
                                                           use_threads=False)  # threads over fsspec can abort at exit
         for name, day, part in sorted({tuple(p.rsplit("/", 3)[1:]) for p in held["__filename"].to_pylist()}):
             rows = pq.read_table(f"{root}/{name}/{day}/{part}", filesystem=fs, use_threads=False).to_pylist()
             write_partition(fs, root, name, day.removeprefix("dt="), [r for r in rows if r[key] not in ids], part)
+
+
+def trial_jobs(fs: Any, root: str) -> set[str]:
+    """The hangar jobs experiments hold as trials: `job_id` of ingest's `part-experiment-*` runs files, any day's."""
+    if not (paths := fs.glob(f"{root}/runs/dt=*/part-experiment-*.parquet")):
+        return set()
+    return set(ds.dataset(paths, filesystem=fs).to_table(["job_id"], use_threads=False)["job_id"].to_pylist()) - {None}
 
 
 def compact_date(src: str, out: str, day: str, rebuild: bool = False) -> dict[str, int] | None:
@@ -131,9 +139,13 @@ def compact_date(src: str, out: str, day: str, rebuild: bool = False) -> dict[st
             tables[name] += [{**r, "run_id": rid, "source": src_} for r in rs]
     tables["manifests"] = list({r["digest"]: r for r in tables["manifests"]}.values())
     tables["job_events"] = [_event_row(load(p)) for p in sorted(events)]
+    ids, jobs = {r["run_id"] for r in tables["runs"]}, trial_jobs(ofs, oroot)
+    trials = {r["run_id"] for r in tables["runs"] if r.get("job_id") in jobs}  # an experiment's runs and grades win
+    for name in ("runs", "grades"):  # for its trials' turns (KAN-636); their other tables stay here
+        tables[name] = [r for r in tables[name] if r["run_id"] not in trials]
     for name, rows in tables.items():
         write_partition(ofs, oroot, name, day, rows)
-    sweep(ofs, oroot, {r["run_id"] for r in tables["runs"]})  # its runs (KAN-635), then its test runs (KAN-637)
+    sweep(ofs, oroot, ids)  # its runs (KAN-635), then its test runs (KAN-637)
     sweep(ofs, oroot, {r["test_run_id"] for r in tables["test_cases"]} - {None}, "test_run_id", "test_cases")
     objects = {p: {**i, "sha256": sha.get(p)} for p, i in listing.items()}
     ofs.makedirs(f"{oroot}/_compactor", exist_ok=True)

@@ -1,7 +1,7 @@
 # Decisions
 
 Why is flightdeck built this way? Each decision record answers one question, with the options that lost. Two set the
-boundary, one sets holdout custody, six keep the code small, and one records the first decision.
+boundary, one sets holdout custody, seven keep the code small, and one records the first decision.
 
 ## Boundary and custody
 
@@ -25,6 +25,7 @@ limit, or kept it, and says what the lines bought.
 | [0008](0008-cleanup-after-the-ports.md) | The cleanup drops the local real-client path | 3,785 | Accepted |
 | [0009](0009-label-and-integrity-budget.md) | Step labels and process integrity get room | 3,850 | Accepted |
 | [0010](0010-default-specs-budget.md) | The team-default spec fixes fit | 3,875 | Accepted |
+| [0012](0012-trial-judgments-budget.md) | A trial's judgments survive the dedupe | 3,900 | Accepted |
 
 ## The first decision
 

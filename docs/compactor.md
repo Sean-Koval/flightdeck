@@ -47,8 +47,16 @@ of them. Its after-turn test runs are the exception: `tests.json` has them too. 
 
 A plane that held both copies before this rule is cleaned by `--rebuild` of the dates, or by re-ingesting.
 
-Experiment and run-set parts are left alone. A trial also ingested with `ingest experiment` is still stored twice,
-under hangar's run id and under the trial's.
+Experiment and run-set parts are left alone. A trial's turn is the one exception to the compactor's copy winning.
+Its `runs` and `grades` rows are the experiment's, which carry judgments the outbox lacks: contamination, drift,
+exclusion, task validity and trust.
+
+So a compaction leaves out the `runs` and `grades` rows of a turn whose job an experiment part holds, read from
+those parts' `job_id` column. `ingest experiment` takes such rows out of `part-0` too, so either order counts the
+trial once.
+
+The turn's spans, events, test runs and manifests stay in `part-0`, under hangar's run id. Readers that start from
+`runs`, such as process metrics, `stats compare` and turn-scoped specs, skip them.
 
 ## Late arrivals
 
