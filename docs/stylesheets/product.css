@@ -19,11 +19,3 @@
 /* A terminal still leads a guide at its native width (80 columns of 13 px mono), never scaled up. */
 .md-typeset figure.af-figure.fd-term { max-width: min(100%, 660px); }
 .md-typeset figure.af-figure.fd-term > img { border-radius: var(--af-radius-card); }
-
-/* Phones: a table of four or more columns scrolls in its frame, so a code name in its first column stays whole
-   there too, as it does from 600 px up. theme-v20 lets a bare table's name break mid-word on phones so a two- or
-   three-column table fits; a table that scrolls anyway has no need to (Contracts, Pin sets, Files a team commits).
-   Tables of two or three columns with code names take af-table--names instead. */
-@media (max-width: 599px) {
-  .md-typeset table:not([class]):has(th:nth-child(4)) td:first-child code { word-break: normal; overflow-wrap: normal; }
-}
