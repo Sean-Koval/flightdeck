@@ -456,3 +456,50 @@ def test_a_job_or_session_skips_the_test_runs_part_0_holds_by_test_run_id(tmp_pa
         want = ["None", "tr-a", "tr-a", "tr-b"] if unit.startswith("experiment") else ["None", "tr-b"]
         assert (counts, kept) == ({"runs": 1, "test_cases": len(want)}, want), unit
         assert [r["run_id"] for r in schema.read_part("runs", plane, f"part-{unit}")] == [unit]
+
+
+# --- KAN-636 -----------------------------------------------------------------------------------------------------
+
+JUDGED = {"t05/candidate/2": "drift", "t08/control/1": "task_invalid", "t03/candidate/3": "excluded",
+          "t02/control/1": "contaminated"}  # trials whose outbox turn the compactor also has, and their judgment
+
+
+@pytest.mark.parametrize("order", [("compact", "experiment"), ("experiment", "compact")])
+def test_a_trial_compacted_and_ingested_as_an_experiment_keeps_the_experiment_s_runs_and_grades(
+        tmp_path: Path, order: tuple[str, str]) -> None:
+    """In either order, and after an unchanged re-run and a rebuild, a trial's turn counts once in `runs` and
+    `grades`: the experiment's rows, with the judgments the outbox lacks. Its spans and test runs stay in `part-0`
+    under hangar's run id; a compacted job that is no trial keeps its rows."""
+    index = fixture_export.build(export := tmp_path / "export")
+    trials = {t["key"]: t for t in index["trials"] if t["attempt"] == 1}
+    trials["t02/control/1"]["contaminated"] = True
+    (export / "index.json").write_text(json.dumps(index))
+    day, box, plain = "2026-11-03", tmp_path / "outbox", tmp_path / "plain"
+    for n, key in enumerate(JUDGED, 1):
+        job = trials[key]["job"]
+        write_run(box, day, f"ses-{job}", f"run-t{n}", grade=True, test_run_id=f"tr-t{n}", job=job, source="experiment")
+    for root in (box, plain):
+        write_run(root, day, "ses-8", "run-plain", grade=True, test_run_id="tr-plain", job="job-8")
+    compact_args = ["compact", "--date", day, "--lookback", "0", "--input", str(box)]
+    args = {"compact": compact_args, "experiment": ["ingest", "export", str(export)],
+            "rebuild": [*compact_args, "--rebuild"]}
+    args["plain"] = [*compact_args[:-1], str(plain)]
+    plane, want = tmp_path / "plane", tmp_path / "want"
+    for i, (what, out) in enumerate([("experiment", want), ("plain", want), *((w, plane) for w in order),
+                                     ("compact", plane), ("rebuild", plane)]):
+        result = CliRunner().invoke(app, [*args[what], "--out", str(out)])
+        assert result.exit_code == 0, result.output
+        if i >= 3:  # each half on its own (the second unit's write), then neither re-run changes a row
+            got, expect = tables(plane), tables(want)
+            assert {t: got[t] for t in ("runs", "grades")} == {t: expect[t] for t in ("runs", "grades")}, what
+    con = connect(str(plane))
+    jobs = [trials[k]["job"] for k in JUDGED]
+    q = ("select trial_key, source, contaminated, len(drift) > 0, excluded, task_invalid, grade_trust from runs "
+         f"where job_id in ({', '.join('?' * len(jobs))}) order by 1")
+    assert con.execute(q, jobs).fetchall() == sorted(
+        (k, "experiment", JUDGED[k] == "contaminated", JUDGED[k] == "drift", JUDGED[k] == "excluded",
+         JUDGED[k] == "task_invalid", "isolated") for k in JUDGED)
+    assert con.sql("select run_id from runs where source != 'experiment'").fetchall() == [("run-plain",)]
+    assert con.sql("select run_id from grades where source != 'experiment'").fetchall() == [("run-plain",)]
+    assert con.sql("select count(distinct run_id) from spans where run_id like 'run-t%'").fetchone() == (len(JUDGED),)
+    assert con.sql("select count(*) from test_cases where test_run_id like 'tr-t%'").fetchone() == (len(JUDGED),)

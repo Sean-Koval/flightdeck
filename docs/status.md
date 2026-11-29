@@ -43,8 +43,8 @@ The code for each of these is in. It counts as shipped once it has run for real.
 
 ## Small by design
 
-flightdeck's analysis code is capped at 3,875 counted lines, enforced in CI. It is nearly full, so the next growth
-needs a cut ([ADR-0010](decisions/0010-default-specs-budget.md)).
+flightdeck's analysis code is capped at 3,900 counted lines, enforced in CI. It is nearly full, so the next growth
+needs a cut ([ADR-0012](decisions/0012-trial-judgments-budget.md)).
 
 Every command and flag is in the [CLI reference](cli.md). What flightdeck reads, writes and pins is in
 [Contracts](contracts.md).
