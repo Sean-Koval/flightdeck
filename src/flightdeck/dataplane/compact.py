@@ -81,22 +81,24 @@ def write_partition(fs: Any, root: str, name: str, day: str, rows: list[flatten.
 
 
 def sweep(fs: Any, root: str, ids: set[str], key: str = "run_id", table: str = "*",
-          parts: tuple[str, ...] = ("part-job-", "part-session-")) -> None:
-    """Take rows with a `key` in `ids` out of `table`'s `parts`, any day's (default: ingest's job and session ones)."""
+          parts: tuple[str, ...] = ("part-job-", "part-session-"), keep: Any = lambda row: False) -> None:
+    """Take rows with a `key` in `ids` (unless `keep(row)`) out of `table`'s `parts`, any day's (default: ingest's)."""
     paths = fs.glob(f"{root}/{table}/dt=*/part-*.parquet")
-    if paths := [p for p in paths if any(f"/{part}" in p for part in parts)]:
+    if ids and (paths := [p for p in paths if any(f"/{part}" in p for part in parts)]):
         held = ds.dataset(paths, filesystem=fs).to_table(["__filename"], filter=ds.field(key).isin(sorted(ids)),
                                                           use_threads=False)  # threads over fsspec can abort at exit
         for name, day, part in sorted({tuple(p.rsplit("/", 3)[1:]) for p in held["__filename"].to_pylist()}):
             rows = pq.read_table(f"{root}/{name}/{day}/{part}", filesystem=fs, use_threads=False).to_pylist()
-            write_partition(fs, root, name, day.removeprefix("dt="), [r for r in rows if r[key] not in ids], part)
+            rows = [r for r in rows if r[key] not in ids or keep(r)]
+            write_partition(fs, root, name, day.removeprefix("dt="), rows, part)
 
 
-def trial_jobs(fs: Any, root: str) -> set[str]:
-    """The hangar jobs experiments hold as trials: `job_id` of ingest's `part-experiment-*` runs files, any day's."""
-    if not (paths := fs.glob(f"{root}/runs/dt=*/part-experiment-*.parquet")):
+def trial_jobs(fs: Any, root: str, table: str = "runs", key: str = "job_id", cut: bool = False) -> set[str]:
+    """`key` of ingest's `part-experiment-*` `table` rows, any day's (default: trials' jobs; `cut`: truncated ones)."""
+    if not (ps := fs.glob(f"{root}/{table}/dt=*/part-experiment-*.parquet")):
         return set()
-    return set(ds.dataset(paths, filesystem=fs).to_table(["job_id"], use_threads=False)["job_id"].to_pylist()) - {None}
+    t = ds.dataset(ps, filesystem=fs).to_table([key], filter=ds.field("truncated") if cut else None, use_threads=False)
+    return set(t[key].to_pylist()) - {None}
 
 
 def compact_date(src: str, out: str, day: str, rebuild: bool = False) -> dict[str, int] | None:
@@ -139,10 +141,13 @@ def compact_date(src: str, out: str, day: str, rebuild: bool = False) -> dict[st
             tables[name] += [{**r, "run_id": rid, "source": src_} for r in rs]
     tables["manifests"] = list({r["digest"]: r for r in tables["manifests"]}.values())
     tables["job_events"] = [_event_row(load(p)) for p in sorted(events)]
-    ids, jobs = {r["run_id"] for r in tables["runs"]}, trial_jobs(ofs, oroot)
-    trials = {r["run_id"] for r in tables["runs"] if r.get("job_id") in jobs}  # an experiment's runs and grades win
-    for name in ("runs", "grades"):  # for its trials' turns (KAN-636); their other tables stay here
-        tables[name] = [r for r in tables[name] if r["run_id"] not in trials]
+    ids, jobs, cut = {r["run_id"] for r in tables["runs"]}, trial_jobs(ofs, oroot), trial_jobs(ofs, oroot, cut=True)
+    trials = {r["run_id"] for r in tables["runs"] if r.get("job_id") in jobs}  # an experiment's copy wins for its
+    whole = {r["run_id"] for r in tables["runs"] if r.get("job_id") in jobs - cut}  # trials' turns (KAN-636, KAN-638),
+    for name, gone in (("runs", trials), ("grades", trials), ("spans", whole), ("events", whole)):  # but spans and
+        tables[name] = [r for r in tables[name] if r["run_id"] not in gone]  # events a truncated trace lacks stay
+    has = trial_jobs(ofs, oroot, "test_cases", "test_run_id")  # of their test runs, those it has: the rest stay
+    tables["test_cases"] = [r for r in tables["test_cases"] if r["run_id"] not in trials or r["test_run_id"] not in has]
     for name, rows in tables.items():
         write_partition(ofs, oroot, name, day, rows)
     sweep(ofs, oroot, ids)  # its runs (KAN-635), then its test runs (KAN-637)

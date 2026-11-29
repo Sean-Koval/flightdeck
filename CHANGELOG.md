@@ -6,10 +6,16 @@ checklist ([agent-factory: Releasing](https://sean-koval.github.io/agent-factory
 
 ## Unreleased
 
+- **Data plane:** a trial both compacted and ingested as an experiment has each span, event and test run once, the
+  experiment's, in either order, as KAN-636 did for runs and grades. The experiment's write takes its trials' jobs'
+  `spans` and `events` rows out of `part-0`, and the test runs its part has, by `test_run_id`; `flightdeck compact`
+  leaves them out. Manifests, a test run the trial's trace lacks, and the spans and events of a trial whose trace
+  hangar truncated stay in `part-0`
+  ([The compactor](https://sean-koval.github.io/flightdeck/compactor/#ingests-copies), KAN-638).
 - **Data plane:** a trial both compacted and ingested with `ingest experiment`, `ingest export` or `experiment
   collect` counts once in `runs` and `grades`, the experiment's rows with their contamination, drift, exclusion,
   task-validity and trust judgments, in either order. The experiment's write takes its trials' jobs' rows out of
-  `part-0`'s runs and grades, and `flightdeck compact` leaves them out; the turn's spans, events and test runs stay
+  `part-0`'s runs and grades, and `flightdeck compact` leaves them out
   ([The compactor](https://sean-koval.github.io/flightdeck/compactor/#ingests-copies), KAN-636).
 - **Data plane:** a job's after-turn test run, compacted and ingested, is stored once in `test_cases`, the outbox's
   copy, in either order. `ingest job` and `ingest session` skip the test runs the compactor's `part-0` holds, and
