@@ -37,5 +37,5 @@ C, the owner's choice.
 
 <div class="af-next" markdown>
 - [Decisions](index.md) Every record, by theme.
-- [0011: The first decision (plugin A/B)](0011-first-decision-plugin-ab.md) The record on the first decision.
+- [0012: The trial judgments budget](0012-trial-judgments-budget.md) The next record on the line budget.
 </div>
