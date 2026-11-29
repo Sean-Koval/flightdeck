@@ -1,6 +1,8 @@
 # What does the process-integrity check establish?
 
-This bounded KAN-175 slice checks existing trace-to-label-to-metric behavior, not causal credit. It does not complete KAN-175 or KAN-176.
+This note records what one bounded process-integrity check established on synthetic traces; it describes no enabled feature.
+
+The slice checks existing trace-to-label-to-metric behavior, not causal credit. It does not complete either of its two parent tickets.
 Public inputs are synthetic. There are no human gold labels, private traces, model calls or harness changes.
 
 ## Reproduced defects
@@ -54,18 +56,21 @@ No model was invoked. Tests used local synthetic inputs. Syscall tracing was den
 - A `test` label is an activity classification, not a verified outcome. A trusted outcome still does not identify which action caused success.
 - Duplicate handling does not authenticate producer assertions or detect missing spans, hidden clipping, forged provenance or all conflicting grader events.
 - Process counts do not establish authorization, information necessity, wrong-agent credit, learning gains or transfer.
-- The full repair-chain, handoff, dependency-intervention and negative-control matrix remains outstanding under KAN-175/KAN-176.
+- The full repair-chain, handoff, dependency-intervention and negative-control matrix remains outstanding under the two parent tickets.
 - A missing aggregate is an exclusion, not a zero reward. Downstream users must account for excluded runs separately.
 
-The combined KAN-175/KAN-176 preflight still requires zero model/network calls and under five CPU-minutes for its entire matrix.
+The parent tickets' combined preflight still requires zero model/network calls and under five CPU-minutes for its entire matrix.
 This smaller regression check cannot certify that gate.
 
 [The later evaluation protocol](trace-learning-protocol.md) preserves leakage controls and simple baselines without enabling a production evaluator.
-ADR 0007 remains Proposed. The KAN-31 cost-primary decision gate and EvolveIPI permission-only scope remain unchanged.
+ADR 0007 remains Proposed. The first decision's cost-primary gate ([ADR 0011](../decisions/0011-first-decision-plugin-ab.md)) and EvolveIPI permission-only scope remain unchanged.
+
+Tracking: KAN-175 (this slice) and KAN-176, the two parent tickets; KAN-31, the decision gate.
 
 ## Next
 
 <div class="af-next" markdown>
 - [The plan for this slice](process-integrity-plan.md) Its scope and review focus.
+- [Trace-learning protocol](trace-learning-protocol.md) How a later evaluation avoids leakage.
 - [Decisions](../decisions/index.md) The records this research feeds.
 </div>

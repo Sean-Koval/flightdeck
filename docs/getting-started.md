@@ -71,7 +71,7 @@ The verdict is the report's headline and one of five words ([Concepts](concepts.
 `decision.yaml` picks it; that file is committed, in a git repository inside the export, before the first trial.
 
 The fixture is built with a large effect. Even so, the interval at 11 paired tasks runs from +1.5 to +43.9 points; a
-real harness change usually moves less ([what flightdeck can tell you](statistics.md#what-flightdeck-can-tell-you)).
+real harness change usually moves less ([what flightdeck can tell you](statistics-power.md)).
 
 ## Against a real hangar
 

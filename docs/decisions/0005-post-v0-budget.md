@@ -86,3 +86,10 @@ Ratified with a cap. The batch is closed at **3,785** counted lines, and rule 3'
 - A counted line added before then is paid for by a counted line cut, starting with #23's cleanup.
 - New feature work (#25, #26, #28-#32) waits for #20.
 - The batch's pieces run on real data before anything is added to them.
+
+<div class="af-next">
+<ul>
+<li><a href="index.md">Decisions</a> Every record, by theme.</li>
+<li><a href="0008-cleanup-after-the-ports.md">0008: Cleanup after the ports</a> The next record on the line budget.</li>
+</ul>
+</div>

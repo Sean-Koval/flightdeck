@@ -136,4 +136,4 @@ is `v2`, as with hangar's interfaces.
 - [Data plane](data-plane.md): the tables the SQL evaluator reads.
 - [Judges](judges.md): rubric judges, for what a predicate cannot see.
 - [Reports](reports.md): where spec pass rates appear beside the verdict.
-- [Statistics](statistics.md#mutation-scores): how a mutant is judged killed.
+- [Statistics](statistics-rules.md#mutation-scores): how a mutant is judged killed.

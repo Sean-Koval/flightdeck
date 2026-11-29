@@ -44,3 +44,8 @@ B.
   deterministic`.
 - A local model trial would need a new ADR, a qualification run against a live model and its own lines.
 - Revisit if hangar can't run a trial that a team decision needs, and only a local run could.
+
+<div class="af-next" markdown>
+- [Decisions](index.md) Every record, by theme.
+- [0009: The label and integrity budget](0009-label-and-integrity-budget.md) The next record on the line budget.
+</div>

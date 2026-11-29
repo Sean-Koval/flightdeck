@@ -45,14 +45,14 @@ common subset of Python `re` and RE2 (DuckDB): no lookaround or backreferences.
 
 Order is `hangar.seq` within a session: the event log's position, because many items share a timestamp. Items
 without a seq are compared by time, so mixed comparisons are by time (traces.md "Order"). Those are job events, test
-runs, and steers recorded before [hangar#162](https://github.com/Sean-Koval/hangar/issues/162).
+runs, and steers recorded before hangar gave them a seq ([Steers](#steers)).
 
 A `within: {seq: N}` window on an item without a seq is `unknown`. Across sessions (best-of-N attempts) order is by
 time only.
 
 ## Steers
 
-Since [hangar#162](https://github.com/Sean-Koval/hangar/issues/162), `steer` and `interrupt` events carry `hangar.seq`
+`steer` and `interrupt` events carry `hangar.seq`
 (the event-log position where the steer was delivered) and `hangar.steer.class`. The class is `correction`,
 `redirect`, `new_info` or `unclassified`, with `hangar.steer.classified_by`; a later classification is also a
 `steer.classified` event.
@@ -60,8 +60,8 @@ Since [hangar#162](https://github.com/Sean-Koval/hangar/issues/162), `steer` and
 A steer that arrives after its turn ended is `queued` and starts the next turn, so its seq is that turn's start.
 Steer-avoidance counts only corrections: `never: {event: steer, where: {hangar.steer.class: correction}}`.
 
-Steers recorded before hangar#162 have no seq and the class `unclassified`. Analyses that need a fork point
-([#29](https://github.com/Sean-Koval/flightdeck/issues/29)) take the nearest preceding seq and a judge's class (a
+Steers recorded before hangar added both have no seq and the class `unclassified`. Analyses that need a fork point
+take the nearest preceding seq and a judge's class (a
 [calibrated rubric](judges.md)), and say the result is approximate.
 
 ## Next

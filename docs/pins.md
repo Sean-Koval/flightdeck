@@ -9,7 +9,7 @@ Every variant names a concrete model id. Three kinds of name are refused before 
 can move them between two trials. They are a policy (`frontier`, `balanced`, `frontier@openai`), an alias (`*-latest`,
 OpenRouter's `~…`) and a family name without a version (`opus`, `sonnet`, `gpt-5`, `claude-opus-5`).
 
-The rule is hangar's `modelpolicy.is_concrete` ([hangar#167](https://github.com/Sean-Koval/hangar/issues/167)), ported
+The rule is hangar's `modelpolicy.is_concrete`, ported
 to `src/flightdeck/ported/modelpolicy.py` and checked against hangar's own test table
 (`tests/fixtures/hangar/model_concreteness.json`). A concrete id names a version or a date: `claude-opus-5-5`,
 `claude-opus-4-5-20251101`, `gpt-6.1-sol`, `gpt-4o-2024-08-06`, `gemini-3.8-flash`,
@@ -23,9 +23,8 @@ flightdeck has no provider model list, so it decides by shape only. An id hangar
 `harness@version` must be the version hangar's lock pins (`harnesses.lock.yaml`). Otherwise hangar refuses the
 experiment and `run` prints hangar's message.
 
-A variant that names a harness lock (`harness_lock: name@sha256:...`, accepted by hangar since
-[hangar#135](https://github.com/Sean-Koval/hangar/issues/135)) is refused here for now: `harness_lock isn't a hangar
-variant field`. See [Contracts](contracts.md#the-vendored-schemas).
+A variant that names a harness lock (`harness_lock: name@sha256:...`, which hangar accepts) is refused here for now: `harness_lock isn't a hangar
+variant field`. See [Contracts](contracts-reads.md#the-vendored-schemas).
 
 ## After the start
 

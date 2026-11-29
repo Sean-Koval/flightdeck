@@ -34,3 +34,8 @@ C, the owner's choice.
 - The bank is 8 lines, so the next change of any size needs a cut first.
 - The planned cut: once trace compiler is the labeller of record and connected (KAN-269, KAN-208), the SQL
   labeller's lines go. That pays this raise back.
+
+<div class="af-next" markdown>
+- [Decisions](index.md) Every record, by theme.
+- [0011: The first decision (plugin A/B)](0011-first-decision-plugin-ab.md) The record on the first decision.
+</div>

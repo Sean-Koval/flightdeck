@@ -1,7 +1,7 @@
 # Outcome labels
 
 How much of an agent's PR did the merge keep? Two weekly metrics answer it, from labels hangar records on every
-merged agent PR (KAN-232). They are a finer signal than merged or reverted, and feed the attention metric (KAN-70)
+merged agent PR. They are a finer signal than merged or reverted, and feed the attention metric
 and the choice of regression tasks.
 
 ## Where the labels come from

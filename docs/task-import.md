@@ -2,7 +2,7 @@
 
 An ai-dlc evaluation suite becomes flightdeck tasks, behavior specs and a suite file, in one command.
 
-ai-dlc's scenario contract moved here (#17): `src/flightdeck/ported/aidlc/contracts.py` (`Suite`, `Scenario`,
+ai-dlc's scenario contract moved here: `src/flightdeck/ported/aidlc/contracts.py` (`Suite`, `Scenario`,
 `Assertion`) and its JSON Schema, `schemas/aidlc/scenario.schema.json`, from ai-dlc's handoff commit `f5be4f4`.
 
 ```sh
@@ -42,7 +42,7 @@ The command prints the mapping as a table. Assertions map like this, and any oth
 | `path-committed` | `any` delivered file (`diff.files`) matches the path |
 | `ordering` | `before`: the first edit of `before`'s path precedes `after`'s. Approximate: hangar's `git.commit` events carry no paths, so this is edit order, not commit order |
 | `artifact-present` | `any` changed or delivered file matches `expect` (refused without `expect`) |
-| quality dimension (`human-review`) | a spec with no `assert` and a `pending` note: always `unknown` until a person records it, or a judge calibrated under #27 |
+| quality dimension (`human-review`) | a spec with no `assert` and a `pending` note: always `unknown` until a person records it, or a [calibrated judge](judges.md) |
 | `checkpoints` | dropped, and listed: ai-dlc never observed them |
 
 `diff.files` is the delivered diff on hangar, and the committed plus uncommitted paths on the local runner. So

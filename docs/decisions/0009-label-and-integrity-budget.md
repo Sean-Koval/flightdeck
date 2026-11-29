@@ -33,3 +33,8 @@ B, the owner's choice.
 - #93 can merge without a refactor, and the labeller and integrity rules stay as reviewed.
 - The bank is small. Work that needs more than 18 lines pays with a cut or its own ADR.
 - Revisit when trace compiler becomes the labeller of record (KAN-269): the SQL labeller's lines may then go.
+
+<div class="af-next" markdown>
+- [Decisions](index.md) Every record, by theme.
+- [0010: The default specs budget](0010-default-specs-budget.md) The next record on the line budget.
+</div>

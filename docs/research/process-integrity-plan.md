@@ -1,11 +1,13 @@
 # Plan: preserve process-evidence integrity
 
-This bounded KAN-175 slice fixes existing analysis behavior on synthetic traces. It does not implement causal credit or complete KAN-175/KAN-176.
+This note is the plan for one bounded slice of process-evidence integrity work; it describes no enabled feature.
+
+The slice fixes existing analysis behavior on synthetic traces. It does not implement causal credit or complete its two parent tickets.
 
 ## Scope and choices
 
 Use the existing trace flattener, Parquet tables and SQL views. Do not introduce an evaluator service or hide runtime validation in tests.
-Keep the source cap and counted total unchanged. Preserve the KAN-31 decision gate and ADR 0007's proposed status.
+Keep the source cap and counted total unchanged. Preserve the first decision's gate ([ADR 0011](../decisions/0011-first-decision-plugin-ab.md)) and ADR 0007's proposed status.
 
 1. Reproduce the DuckDB connection failure with a local empty data plane. Initialize UTC after connection creation, without adding counted lines.
 2. Establish the complete test-suite baseline, recording Docker skips separately.
@@ -20,16 +22,19 @@ Keep the source cap and counted total unchanged. Preserve the KAN-31 decision ga
 - Identical copied evidence must not multiply counts. Conflicting evidence must not become a trusted aggregate.
 - Run and source boundaries must prevent one run's edit or success completing another run's chain.
 - A tool call labelled `test` is not a trusted test outcome. Neither one establishes causal contribution.
-- Synthetic integrity results cannot claim generalization, real-trace quality or KAN-25 human gold labels.
+- Synthetic integrity results cannot claim generalization, real-trace quality or human gold labels.
 
 ## Verification boundaries
 
 No model calls, paid workers, private traces, production deployment or changed permissions. Dependency setup is separate from the offline test matrix.
-The EvolveIPI permission check and combined KAN-175/KAN-176 preflight remain separate work. Passing these tests does not complete either gate.
+The EvolveIPI permission check and the parent tickets' combined preflight remain separate work. Passing these tests does not complete either gate.
+
+Tracking: KAN-175 (this slice) and KAN-176, the two parent tickets; KAN-31, the decision gate; KAN-25, the human gold labels.
 
 ## Next
 
 <div class="af-next" markdown>
 - [What the check establishes](process-integrity.md) The defects reproduced, and the limits.
+- [Trace-learning protocol](trace-learning-protocol.md) The later split controls and baselines step 5 documents.
 - [Decisions](../decisions/index.md) The records this research feeds.
 </div>

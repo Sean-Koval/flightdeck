@@ -1,9 +1,14 @@
 # ADR checks and the nightly runner
 
 An accepted decision can carry trace predicates that flightdeck runs every night: executable decisions. The `checks:`
-convention for ADRs is ai-dlc's ([ai-dlc#207](https://github.com/Sean-Koval/ai-dlc/issues/207):
-`docs/decisions/NNNN-slug.md` with knowledge-note frontmatter); the grammar is flightdeck's
+convention for ADRs is ai-dlc's
+(`docs/decisions/NNNN-slug.md` with knowledge-note frontmatter); the grammar is flightdeck's
 [spec language](spec-matchers.md).
+
+<div class="af-figure" markdown>
+--8<-- "docs/assets/flow-adr-checks.svg"
+<figcaption>The nightly run and its alert, and the label a pull request gets when it edits a check</figcaption>
+</div>
 
 Each check is a spec without the header: `id`, optional `scope`, `applies_when`, `harness` (default `"*"`) and
 `assert`.

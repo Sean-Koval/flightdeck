@@ -23,8 +23,9 @@ temporary directory, under the quickstart's paths (`demo/export`, `demo/plane`),
 - `check-run.svg`, `spec-lint.svg` and `query.svg`: those commands on the fixture as still terminals, each a guide's
   lead figure (`STILLS`);
 - `suite.svg`: where flightdeck sits in the suite, and `flow-data-plane.svg`, `flow-experiment.svg`,
-  `flow-holdout.svg`, `flow-judge.svg`, `flow-specs.svg`, `task-anatomy.svg`, `verdict-rule.svg` and
-  `paired-by-task.svg` for the guides, drawn with agent-factory's diagram conventions
+  `flow-holdout.svg`, `flow-judge.svg`, `flow-specs.svg`, `flow-contracts.svg`, `flow-weekly.svg`,
+  `flow-adr-checks.svg`, `flow-benchmark.svg`, `task-anatomy.svg`, `verdict-rule.svg` and `paired-by-task.svg` for
+  the guides and the reference, drawn with agent-factory's diagram conventions
   (Airframe tokens with Night fallbacks, so they follow the theme when inlined with `--8<--`), with theme-v12's
   sentence-case sans labels and radii (`radius-card` boxes, `radius-control` steps).
 
@@ -567,6 +568,87 @@ def flow_specs() -> str:
 
 
 # ---------------------------------------------------------------------------------------------------- main
+def flow_contracts() -> str:
+    d = Diagram("contracts", 720, 338, "Contracts · what flightdeck reads, and what it writes")
+    d.box(24, 52, 196, 174, "", "hangar", (), hue="hangar")
+    for i, name in enumerate(("hangar.manifest/v1", "hangar.trace/v1", "hangar.experiment/v1", "hangar.run/v1",
+                              "hangar.job_event/v1")):
+        d.text(38, 104 + 26 * i, name, "k")
+    d.box(292, 52, 152, 174, "", "flightdeck", ("reads only these,", "never hangar's", "database or data",
+                                                 "directory"), "hub", "flightdeck")
+    d.box(516, 52, 180, 174, "", "what it writes", ())
+    for i, (name, sub) in enumerate((("flightdeck.parquet/v1", "the data plane"),
+                                     ("flightdeck.weekly/v1", "the weekly metrics"),
+                                     ("the report", "one comment per experiment"))):
+        d.text(530, 104 + 44 * i, name, "k")
+        d.text(530, 119 + 44 * i, sub, "e")
+    d.edge("M220 104 H288", "reads", 254, 94)
+    d.edge("M292 178 H224", "experiment|spec", 256, 196)
+    d.edge("M444 139 H512")
+    d.box(24, 250, 672, 64, "", "files a team commits", ())
+    d.text(38, 298, "suite.yaml · decision.yaml · budgets.yaml · task.toml · a rubric · an ADR with checks:", "k")
+    d.edge("M368 250 V230")
+    return d.svg("Contracts: flightdeck reads hangar's five versioned interfaces, manifest, trace, experiment, run "
+                 "and job event, and never hangar's database; it submits experiment specs back to hangar, reads the "
+                 "files a team commits, and writes the Parquet data plane, the weekly metrics and the report")
+
+
+def flow_weekly() -> str:
+    d = Diagram("weekly", 720, 240, "The weekly scorecard · one SQL file over three tables")
+    for i, (name, sub) in enumerate((("hangar's outbox", "run.json, into runs"),
+                                     ("hangar's outbox", "job events, into job_events"),
+                                     ("GitHub REST", "merged PRs and reverts, into prs"))):
+        d.step(24, 52 + 60 * i, 200, name, sub, 44)
+        d.edge(f"M224 {74 + 60 * i} H260")
+    d.box(264, 52, 192, 164, "", "weekly.sql", ("one DuckDB view per", "metric, over the", "data plane"), "hub")
+    d.box(496, 52, 200, 164, "", "latest.json", ("flightdeck.weekly/v1.", "hangar's standup line",
+                                                 "and digest read it,", "never computing", "their own"))
+    d.edge("M456 134 H492")
+    return d.svg("The weekly scorecard: hangar's outbox fills the runs and job_events tables and GitHub REST fills "
+                 "prs; weekly.sql holds one DuckDB view per metric over them, and writes latest.json in "
+                 "flightdeck.weekly/v1, which hangar's standup line and digest read")
+
+
+def _row(d: Diagram, y: int, label: str, steps: tuple[tuple[str, str, str], ...]) -> None:
+    """A labelled row of 156 px steps, each with two lines under it, joined by arrows."""
+    d.text(24, y, label, "l")
+    for i, (name, a, b) in enumerate(steps):
+        x = 24 + i * 172
+        d.step(x, y + 10, 156, name, "", 36)
+        d.text(x + 2, y + 70, a, "e")
+        d.text(x + 2, y + 85, b, "e")
+        if i < len(steps) - 1:
+            d.edge(f"M{x + 156} {y + 28} H{x + 170}")
+
+
+def flow_adr_checks() -> str:
+    d = Diagram("adr", 720, 286, "ADR checks · a decision that runs every night")
+    _row(d, 60, "Every night", (("accepted ADR", "carries checks:, each a", "spec without the header"),
+                                ("check run", "over the day's partition", "and the ADRs in git"),
+                                ("spec_results", "one row per check", "and unit"),
+                                ("an alert", "the violation rate rose:", "one issue per check")))
+    _row(d, 180, "On a pull request that edits a check", (("check diff", "old against new,", "by check id"),
+                                                          ("a label", "checks:tightened,", "loosened or removed"),
+                                                          ("second reviewer", "for loosened and", "removed checks")))
+    return d.svg("ADR checks: every night check run evaluates the checks of accepted ADRs over the day's partition "
+                 "of the data plane, writes one spec_results row per check and unit, and alerts with one issue per "
+                 "check when the violation rate rose; on a pull request, check diff labels each change tightened, "
+                 "loosened or removed, and loosened or removed checks need a second reviewer")
+
+
+def flow_benchmark() -> str:
+    d = Diagram("bench", 720, 196, "A benchmark · a git repository of tasks, shared at a tag")
+    _row(d, 42, "", (("write the tasks", "task new, task digest,", "task check"),
+                     ("add a suite file", "tasks, variants, trials,", "budget; tag the commit"),
+                     ("clone the tag", "task check prints each", "task_digest"),
+                     ("run and compare", "experiment run, collect,", "stats compare, report")))
+    d.text(24, 164, "Two people ran the same benchmark when their digests match.", "b")
+    d.text(24, 182, "A set that judges a promotion is a sealed holdout, never shared by tag.", "e")
+    return d.svg("A benchmark: write the tasks with task new, task digest and task check; add a suite file and tag "
+                 "the commit; teammates clone the tag and task check prints each task_digest; then experiment run, "
+                 "collect, stats compare and report. Two people ran the same benchmark when their digests match")
+
+
 # ------------------------------------------------------------------------------------------------------- the clip
 # The demo clip (KAN-75): 19 s at 640 px and 2x, so it reads at a docs column's width and on a phone. It opens on
 # `stats compare` in a terminal (the poster is that first frame), types `report` and its verdict, then shows the same
@@ -765,7 +847,8 @@ def main() -> None:
         "suite.svg": suite(), "flow-data-plane.svg": flow_data_plane(), "flow-experiment.svg": flow_experiment(),
         "flow-holdout.svg": flow_holdout(), "paired-by-task.svg": paired_by_task(),
         "verdict-rule.svg": verdict_rule(), "flow-judge.svg": flow_judge(), "task-anatomy.svg": task_anatomy(),
-        "flow-specs.svg": flow_specs(),
+        "flow-specs.svg": flow_specs(), "flow-contracts.svg": flow_contracts(), "flow-weekly.svg": flow_weekly(),
+        "flow-adr-checks.svg": flow_adr_checks(), "flow-benchmark.svg": flow_benchmark(),
         **{name: still(scope, cmds, every) for name, (scope, cmds) in STILLS.items()},
     }
     files.update({f"clip-{t}.html": clip_page(steps, report, t) for t in ("dark", "light")})

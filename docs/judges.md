@@ -4,7 +4,7 @@ A rubric judge is a model that labels runs where a predicate cannot, used only o
 judge average never gates anything.
 
 Some outcomes need a judge. The quality of a handoff (ai-dlc's `quality` dimension, human-only until now). Whether a
-cited span supports a claim ([knowledge evals](knowledge-evals.md)). Steer avoidance (#29). Episode labels such as
+cited span supports a claim ([knowledge evals](knowledge-evals.md)). Steer avoidance. Episode labels such as
 stuck loops or test gaming.
 
 Model judges drift and disagree by model, so the rule has three parts. People label 100 to 200 items per rubric
@@ -76,7 +76,7 @@ The rationale's text is not stored, only its digest. Keep the text in the privat
 
 ### 5. Estimate
 
-`flightdeck judge estimate <rubric> sheet.csv --data <plane>` prints the [PPI](statistics.md#ppi) estimate of the
+`flightdeck judge estimate <rubric> sheet.csv --data <plane>` prints the [PPI](statistics-functions.md#ppi) estimate of the
 rubric's mean with its interval. The raw judge mean appears only beside it, marked as not an estimate.
 
 ## In a verdict
@@ -89,7 +89,7 @@ Label drift is visible because every stored label carries its rubric version and
 ## Next
 
 <div class="af-next" markdown>
-- [Statistics](statistics.md#ppi) Prediction-powered inference, and Cohen's κ.
+- [Statistics](statistics-functions.md#ppi) Prediction-powered inference, and Cohen's κ.
 - [Knowledge evals](knowledge-evals.md) The citation judge, calibrated this way.
 - [Behavior specs](behavior-specs.md) Predicates, for what a judge should not be asked.
 - [Reports](reports.md#pre-registration) A decision that names a rubric.

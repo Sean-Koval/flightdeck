@@ -44,3 +44,8 @@ C. The adapter counts, and the v0 budget is **2,800** counted lines.
   size of what was moved in stays visible in every CI run.
 - When ai-dlc removes its copy (ai-dlc#195) there is one runner, and the cleanup issue (#23) should check whether the
   adapter or `ported/aidlc` can shrink, for example by dropping the real-client path if it never qualifies.
+
+<div class="af-next" markdown>
+- [Decisions](index.md) Every record, by theme.
+- [0005: The post-v0 budget](0005-post-v0-budget.md) The next record on the line budget.
+</div>
