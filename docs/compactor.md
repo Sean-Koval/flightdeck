@@ -55,9 +55,9 @@ So a compaction leaves out a turn's `runs`, `grades`, `spans` and `events` rows 
 read from their `job_id` column. `ingest experiment` takes such rows out of `part-0` too, so either order counts the
 trial once.
 
-The turn's test runs go by `test_run_id`: one leaves `part-0` only if the experiment's part has it. One the trial
-trace lacks, as when hangar truncated the job's export, stays. So do the turn's manifests. A plane written
-before this rule is cleaned by `--rebuild` of the dates.
+If hangar truncated the trial's trace (its run is `truncated`), the turn's spans and events stay. Its test runs go
+by `test_run_id`: one leaves `part-0` only if the experiment's part has it. Manifests stay. A plane written before
+this rule is cleaned by `--rebuild` of the dates.
 
 ## Late arrivals
 

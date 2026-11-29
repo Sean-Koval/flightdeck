@@ -64,7 +64,7 @@ below 12.
 
 ## Why a script
 
-The counted-line budget is nearly full: 3,896 of 3,900 ([ADR 0012](decisions/0012-trial-judgments-budget.md)). Mining runs a
+The counted-line budget is nearly full: 3,899 of 3,900 ([ADR 0012](decisions/0012-trial-judgments-budget.md)). Mining runs a
 few times a year by hand, so it lives in `scripts/` and calls flightdeck's task code. A `flightdeck task mine`
 command would need a cut or an ADR.
 

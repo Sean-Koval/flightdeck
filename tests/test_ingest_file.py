@@ -469,7 +469,9 @@ def test_a_trial_compacted_and_ingested_as_an_experiment_keeps_the_experiment_s_
         tmp_path: Path, order: tuple[str, str]) -> None:
     """In either order, and after an unchanged re-run and a rebuild, a trial's turn counts once in `runs`, `grades`,
     `spans`, `events` and `test_cases`: the experiment's rows, with the judgments the outbox lacks (KAN-636, KAN-638).
-    A test run its trace lacks (run-t1's) stays in `part-0`; a compacted job that is no trial keeps its rows."""
+    A test run its trace lacks (run-t1's) stays in `part-0`, as do the spans and events of a trial whose trace hangar
+    truncated (run-cut's, t07/control/1), though its runs and grades are the experiment's; a compacted job that is no
+    trial keeps its rows."""
     index = fixture_export.build(export := tmp_path / "export")
     trials = {t["key"]: t for t in index["trials"] if t["attempt"] == 1}
     trials["t02/control/1"]["contaminated"] = True
@@ -480,6 +482,9 @@ def test_a_trial_compacted_and_ingested_as_an_experiment_keeps_the_experiment_s_
         tr = "tr-t1" if n == 1 else "tr-verify1"  # the trial trace's after-turn check (scripts/fixture_export.py)
         write_run(box, day, f"ses-{job}", f"run-t{n}", grade=True, test_run_id=tr, job=job, source="experiment",
                   steers={"n": 1, "by_class": {}})  # a steer: an `events` row
+    cut = trials["t07/control/1"]["job"]  # its trace.json is marked truncated
+    write_run(box, day, f"ses-{cut}", "run-cut", grade=True, test_run_id="tr-verify1", job=cut, source="experiment",
+              steers={"n": 1, "by_class": {}})
     for root in (box, plain):
         write_run(root, day, "ses-8", "run-plain", grade=True, test_run_id="tr-plain", job="job-8")
     compact_args = ["compact", "--date", day, "--lookback", "0", "--input", str(box)]
@@ -493,7 +498,9 @@ def test_a_trial_compacted_and_ingested_as_an_experiment_keeps_the_experiment_s_
         assert result.exit_code == 0, result.output
         if i >= 3:  # each half on its own (the second unit's write), then neither re-run changes a row
             got, expect, same = tables(plane), tables(want), ("runs", "grades", "spans", "events")
-            assert {t: got[t] for t in same} == {t: expect[t] for t in same}, what
+            kept = {t: [r for r in got[t] if "'run-cut'" in r] for t in same}  # the truncated trial's part-0 rows
+            assert {t: len(rows) for t, rows in kept.items()} == {"runs": 0, "grades": 0, "spans": 2, "events": 1}, what
+            assert {t: [r for r in got[t] if r not in kept[t]] for t in same} == {t: expect[t] for t in same}, what
             assert [r for r in got["test_cases"] if r not in expect["test_cases"]] == [
                 r for r in got["test_cases"] if "'run-t1'" in r and "'tr-t1'" in r], what  # once, and nothing else
     con = connect(str(plane))
@@ -505,8 +512,9 @@ def test_a_trial_compacted_and_ingested_as_an_experiment_keeps_the_experiment_s_
          JUDGED[k] == "task_invalid", "isolated") for k in JUDGED)
     assert con.sql("select run_id from runs where source != 'experiment'").fetchall() == [("run-plain",)]
     assert con.sql("select run_id from grades where source != 'experiment'").fetchall() == [("run-plain",)]
-    for t in ("spans", "events"):
-        assert con.sql(f"select count(*) from {t} where run_id like 'run-%'").fetchone() == (int(t == "spans") * 2,)
+    for t, want_rows in (("spans", [("run-cut", 2), ("run-plain", 2)]), ("events", [("run-cut", 1)])):
+        assert con.sql(f"select run_id, count(*) from {t} where run_id like 'run-%' group by 1 order by 1").fetchall() \
+            == want_rows
     assert con.sql("select run_id, test_run_id from test_cases where run_id like 'run-%' order by 1").fetchall() == [
         ("run-plain", "tr-plain"), ("run-t1", "tr-t1")]
     assert con.sql("select count(*) from (select run_id, test_run_id, case_name from test_cases group by all "

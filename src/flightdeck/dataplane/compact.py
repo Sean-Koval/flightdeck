@@ -93,11 +93,12 @@ def sweep(fs: Any, root: str, ids: set[str], key: str = "run_id", table: str = "
             write_partition(fs, root, name, day.removeprefix("dt="), rows, part)
 
 
-def trial_jobs(fs: Any, root: str, table: str = "runs", key: str = "job_id") -> set[str]:
-    """`key` of ingest's `part-experiment-*` `table` files, any day's (default: the jobs experiments hold as trials)."""
-    if not (paths := fs.glob(f"{root}/{table}/dt=*/part-experiment-*.parquet")):
+def trial_jobs(fs: Any, root: str, table: str = "runs", key: str = "job_id", cut: bool = False) -> set[str]:
+    """`key` of ingest's `part-experiment-*` `table` rows, any day's (default: trials' jobs; `cut`: truncated ones)."""
+    if not (ps := fs.glob(f"{root}/{table}/dt=*/part-experiment-*.parquet")):
         return set()
-    return set(ds.dataset(paths, filesystem=fs).to_table([key], use_threads=False)[key].to_pylist()) - {None}
+    t = ds.dataset(ps, filesystem=fs).to_table([key], filter=ds.field("truncated") if cut else None, use_threads=False)
+    return set(t[key].to_pylist()) - {None}
 
 
 def compact_date(src: str, out: str, day: str, rebuild: bool = False) -> dict[str, int] | None:
@@ -140,10 +141,11 @@ def compact_date(src: str, out: str, day: str, rebuild: bool = False) -> dict[st
             tables[name] += [{**r, "run_id": rid, "source": src_} for r in rs]
     tables["manifests"] = list({r["digest"]: r for r in tables["manifests"]}.values())
     tables["job_events"] = [_event_row(load(p)) for p in sorted(events)]
-    ids, jobs = {r["run_id"] for r in tables["runs"]}, trial_jobs(ofs, oroot)
+    ids, jobs, cut = {r["run_id"] for r in tables["runs"]}, trial_jobs(ofs, oroot), trial_jobs(ofs, oroot, cut=True)
     trials = {r["run_id"] for r in tables["runs"] if r.get("job_id") in jobs}  # an experiment's copy wins for its
-    for name in ("runs", "grades", "spans", "events"):  # trials' turns (KAN-636, KAN-638); manifests stay here
-        tables[name] = [r for r in tables[name] if r["run_id"] not in trials]
+    whole = {r["run_id"] for r in tables["runs"] if r.get("job_id") in jobs - cut}  # trials' turns (KAN-636, KAN-638),
+    for name, gone in (("runs", trials), ("grades", trials), ("spans", whole), ("events", whole)):  # but spans and
+        tables[name] = [r for r in tables[name] if r["run_id"] not in gone]  # events a truncated trace lacks stay
     has = trial_jobs(ofs, oroot, "test_cases", "test_run_id")  # of their test runs, those it has: the rest stay
     tables["test_cases"] = [r for r in tables["test_cases"] if r["run_id"] not in trials or r["test_run_id"] not in has]
     for name, rows in tables.items():
