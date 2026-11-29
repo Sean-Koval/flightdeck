@@ -7,7 +7,7 @@ flightdeck's format is [Harbor](https://github.com/harbor-framework/harbor)'s ta
 datasets (Terminal-Bench and others in Harbor's registry) load without a converter, and flightdeck's tasks run on
 Harbor. hangar's spec 0008 chose this format for graded work; flightdeck owns it. Code: `src/flightdeck/tasks/`.
 
-<figure class="af-figure" markdown>
+<figure class="af-figure af-figure--scroll" markdown>
 --8<-- "docs/assets/task-anatomy.svg"
 <figcaption>One directory: the agent gets the instruction and the environment, and the hidden tests grade its patch</figcaption>
 </figure>

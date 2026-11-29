@@ -3,7 +3,7 @@
 How flightdeck turns trials into numbers a team can decide on: paired by task, every interval with its n and seed.
 Code: `src/flightdeck/stats/core.py`.
 
-<figure class="af-figure fd-term" markdown>
+<figure class="af-figure fd-term af-figure--scroll" markdown>
 ![The output of flightdeck stats compare on the fixture experiment: 10 of 32 resolved for control and 16 of 31 for candidate with Wilson intervals and dollars per resolved task, the paired difference of +21.2 pp with its 95% interval, the minimum detectable lift, and the exclusions](assets/stats-compare.svg){ width=660 }
 <figcaption>stats compare on the fixture: each arm's rate, the paired difference, the power line, the exclusions</figcaption>
 </figure>

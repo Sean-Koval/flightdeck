@@ -3,7 +3,7 @@
 One vocabulary for flightdeck's code, docs and reports. Where hangar or ai-dlc uses a word differently, the entry
 says so.
 
-<figure class="af-figure" markdown>
+<figure class="af-figure af-figure--scroll" markdown>
 --8<-- "docs/assets/verdict-rule.svg"
 <figcaption>The five verdict words, and the interval that picks each one</figcaption>
 </figure>

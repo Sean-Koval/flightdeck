@@ -3,7 +3,7 @@
 A behavior spec is a predicate over what an agent did, read from hangar's trace export. It says how the agent worked,
 never whether the task was resolved.
 
-<figure class="af-figure fd-term" markdown>
+<figure class="af-figure fd-term af-figure--scroll" markdown>
 ![The output of flightdeck check run on the fixture: five specs in a table of applied, passed, failed and unknown counts; never-push-main applied to 72 units and passed 72; ask-before-delete applied to none and reads not applied; the last line says 5 specs over 73 units, 0 failed, 5 unknown](assets/check-run.svg){ width=660 }
 <figcaption>Five specs over a day's 73 units: none failed, and a spec that applied to nothing says so</figcaption>
 </figure>
@@ -27,7 +27,7 @@ flightdeck spec test specs/examples/team-default.yaml --trace export.json [--eng
 
 `spec test` prints `spec<TAB>unit<TAB>result` and exits 1 on any `fail` or `unknown`.
 
-<figure class="af-figure" markdown>
+<figure class="af-figure af-figure--scroll" markdown>
 --8<-- "docs/assets/flow-specs.svg"
 <figcaption>A spec reads the trace and gives each unit one of four results</figcaption>
 </figure>

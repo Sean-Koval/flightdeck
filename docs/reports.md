@@ -109,7 +109,7 @@ checkout resets. An uncommitted or locally edited `decision.yaml` gives *No verd
 
 ### The rule
 
-<figure class="af-figure" markdown>
+<figure class="af-figure af-figure--scroll" markdown>
 --8<-- "docs/assets/verdict-rule.svg"
 <figcaption>Where the interval sits against zero and the margin picks the word</figcaption>
 </figure>

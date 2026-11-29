@@ -3,10 +3,10 @@
 The team's weekly scorecard, defined once here and computed by one SQL file over the data plane. hangar's standup
 line and Slack digest cite this page and read `latest.json`, never computing their own.
 
-<div class="af-figure" markdown>
+<figure class="af-figure af-figure--scroll" markdown>
 --8<-- "docs/assets/flow-weekly.svg"
 <figcaption>Three tables in, one SQL file, one <code>latest.json</code> out</figcaption>
-</div>
+</figure>
 
 The only implementation is
 [`src/flightdeck/metrics/weekly.sql`](https://github.com/Sean-Koval/flightdeck/blob/main/src/flightdeck/metrics/weekly.sql):
