@@ -151,7 +151,7 @@ def write_unit(tables: Tables, out: str, unit: str, *legacy: str) -> dict[str, i
     stored twice is kept once, by `rank`: the compactor's `part-0` (the outbox's copy), an experiment's (it owns its
     trials' jobs), a job's (richer rows), a session's. A unit takes such rows out of lower parts and skips those a
     higher one holds; a job or session an experiment holds is skipped whole, with a notice (None: nothing written).
-    An experiment also takes its trials' jobs' `runs` and `grades` rows out of `part-0`: its judgments win there."""
+    An experiment takes its trials' jobs' rows but manifests out of `part-0` (test runs by `test_run_id`): it wins."""
     kind, rank = unit.partition("-")[0], {"session": 0, "job": 1, "experiment": 2, "0": 3}  # which copy is kept
     files = [str(p) for k in rank if kind in rank and k != kind for name in tables  # part-0, experiments: runs only
              if name == "runs" or rank[k] < 2 for p in Path(out).glob(f"{name}/dt=*/part-{k}*.parquet")]
@@ -163,8 +163,11 @@ def write_unit(tables: Tables, out: str, unit: str, *legacy: str) -> dict[str, i
     if trial := min((r for p, r, j in found if j in jobs and p.startswith("part-experiment-")), default=None):
         return typer.secho(f"{unit}: skipped, experiment trial {trial} holds its job -> {out}", fg="yellow", err=True)
     if kind == "experiment" and (won := {r for p, r, j in found if p == "part-0" and j in jobs}):
-        for name in ("runs", "grades"):  # KAN-636; the compactor drops them too when it recompacts their date
-            compact.sweep(fsspec.filesystem("file"), out, won, table=name, parts=("part-0.",))
+        fs, tests = fsspec.filesystem("file"), {r["test_run_id"] for r in tables["test_cases"]} - {None}
+        for name in ("runs", "grades", "spans", "events"):  # KAN-636, KAN-638; the compactor drops them too when it
+            compact.sweep(fs, out, won, table=name, parts=("part-0.",))  # recompacts their date
+        compact.sweep(fs, out, won, table="test_cases", parts=("part-0.",),  # of their test runs, those it has
+                      keep=lambda row: row["test_run_id"] not in tests)
     drop = {r for p, r, j in found if rank[p.split("-")[1]] > rank[kind] or (j in jobs and kind == "experiment")}
     ids = drop | {r["run_id"] for rows in tables.values() for r in rows}  # every table's: a run's rows move together
     tables = {name: [r for r in rows if r["run_id"] not in drop and r.get("test_run_id") not in held]

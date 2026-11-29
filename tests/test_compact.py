@@ -9,6 +9,7 @@ from pathlib import Path
 import fsspec
 import jsonschema
 import pyarrow.parquet as pq
+import pytest
 from hangar_outbox import run_doc, write_event, write_run
 from typer.testing import CliRunner
 
@@ -146,22 +147,26 @@ def test_through_fsspec_its_test_runs_leave_ingest_s_job_and_session_parts(tmp_p
         mem.rm(f"/{box}-{at}", recursive=True)
 
 
-def test_through_fsspec_an_experiment_s_trial_keeps_its_runs_and_grades_rows(tmp_path: Path) -> None:
-    """KAN-636: a turn of a job an experiment part holds as a trial leaves part-0's `runs` and `grades`, not its other
-    tables; another job's turn and the experiment's part stay."""
+@pytest.mark.parametrize("has", [["tr1"], []])
+def test_through_fsspec_an_experiment_s_trial_keeps_the_experiment_s_rows(tmp_path: Path, has: list[str]) -> None:
+    """KAN-636, KAN-638: a turn of a job an experiment part holds as a trial leaves part-0's `runs`, `grades`, `spans`
+    and `events`, and the test runs the experiment's trace has (`has`), by `test_run_id`; one it lacks stays, as do
+    its manifest, another job's turn (the same test run id: no trial's) and the experiment's part."""
     src, local, mem, box = outbox(tmp_path / "outbox"), tmp_path / "plane", fsspec.filesystem("memory"), tmp_path.name
     schema.write_partitioned("runs", [{"run_id": "e/t/a/1", "source": "experiment", "dt": NEXT, "job_id": "job-7"}],
                              str(local), "part-experiment-e")
+    schema.write_partitioned("test_cases", [{"run_id": "e/t/a/1", "source": "experiment", "dt": NEXT, "test_run_id": t}
+                                            for t in has], str(local), "part-experiment-e")
     for root, at in ((src, "box"), (local, "plane")):
         for p in root.rglob("*"):
             if p.is_file():
                 mem.pipe_file(f"/{box}-{at}/{p.relative_to(root)}", p.read_bytes())
     counts = compact.compact_date(f"memory://{box}-box", f"memory://{box}-plane", DAY)
-    assert counts and (counts["runs"], counts["grades"]) == (1, 0)
+    assert counts and (counts["runs"], counts["grades"], counts["spans"], counts["events"]) == (1, 0, 2, 0)
     ids = {t: sorted(set(pq.read_table(mem.open(p))["run_id"].to_pylist()))
            for t in schema.TABLES if mem.exists(p := f"/{box}-plane/{t}/dt={DAY}/part-0.parquet")}
     both = ["run-00000001", "run-00000002"]  # the trial's turn, then job-8's; their shared manifest is kept once
-    assert ids == {"runs": both[1:], "spans": both, "events": both[:1], "test_cases": both, "manifests": both[1:]}
+    assert ids == {"runs": both[1:], "spans": both[1:], "test_cases": both[1:] if has else both, "manifests": both[1:]}
     assert pq.read_table(mem.open(f"/{box}-plane/runs/dt={NEXT}/part-experiment-e.parquet"))["run_id"].to_pylist() \
         == ["e/t/a/1"]
     for at in ("box", "plane"):

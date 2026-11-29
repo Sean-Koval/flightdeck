@@ -63,8 +63,8 @@ The [compactor](compactor.md#ingests-copies)'s `part-0` outranks job and session
 skips the runs `part-0` already holds, read from the outbox's `run.json`, and writes the rest. A compaction takes
 its runs out of job and session parts, so either order stores a run once.
 
-A trial's turn is the exception: the experiment's `runs` and `grades` rows win over `part-0`'s, for their judgments.
-Ingesting the experiment takes those two tables' rows of its trials' jobs out of `part-0`.
+A trial's turn is the exception: the experiment's rows win over `part-0`'s, for their judgments. Ingesting the
+experiment takes its trials' jobs' rows out of `part-0`, all but manifests, and test runs by `test_run_id`.
 
 Test runs follow the same rule by `test_run_id`. A job's after-turn check is filed under the job id, and the outbox's
 `tests.json` has it too. Ingesting a job or session skips the test runs `part-0` holds; a row without a `test_run_id`

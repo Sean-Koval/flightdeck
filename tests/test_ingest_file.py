@@ -465,11 +465,11 @@ JUDGED = {"t05/candidate/2": "drift", "t08/control/1": "task_invalid", "t03/cand
 
 
 @pytest.mark.parametrize("order", [("compact", "experiment"), ("experiment", "compact")])
-def test_a_trial_compacted_and_ingested_as_an_experiment_keeps_the_experiment_s_runs_and_grades(
+def test_a_trial_compacted_and_ingested_as_an_experiment_keeps_the_experiment_s_rows(
         tmp_path: Path, order: tuple[str, str]) -> None:
-    """In either order, and after an unchanged re-run and a rebuild, a trial's turn counts once in `runs` and
-    `grades`: the experiment's rows, with the judgments the outbox lacks. Its spans and test runs stay in `part-0`
-    under hangar's run id; a compacted job that is no trial keeps its rows."""
+    """In either order, and after an unchanged re-run and a rebuild, a trial's turn counts once in `runs`, `grades`,
+    `spans`, `events` and `test_cases`: the experiment's rows, with the judgments the outbox lacks (KAN-636, KAN-638).
+    A test run its trace lacks (run-t1's) stays in `part-0`; a compacted job that is no trial keeps its rows."""
     index = fixture_export.build(export := tmp_path / "export")
     trials = {t["key"]: t for t in index["trials"] if t["attempt"] == 1}
     trials["t02/control/1"]["contaminated"] = True
@@ -477,7 +477,9 @@ def test_a_trial_compacted_and_ingested_as_an_experiment_keeps_the_experiment_s_
     day, box, plain = "2026-11-03", tmp_path / "outbox", tmp_path / "plain"
     for n, key in enumerate(JUDGED, 1):
         job = trials[key]["job"]
-        write_run(box, day, f"ses-{job}", f"run-t{n}", grade=True, test_run_id=f"tr-t{n}", job=job, source="experiment")
+        tr = "tr-t1" if n == 1 else "tr-verify1"  # the trial trace's after-turn check (scripts/fixture_export.py)
+        write_run(box, day, f"ses-{job}", f"run-t{n}", grade=True, test_run_id=tr, job=job, source="experiment",
+                  steers={"n": 1, "by_class": {}})  # a steer: an `events` row
     for root in (box, plain):
         write_run(root, day, "ses-8", "run-plain", grade=True, test_run_id="tr-plain", job="job-8")
     compact_args = ["compact", "--date", day, "--lookback", "0", "--input", str(box)]
@@ -490,8 +492,10 @@ def test_a_trial_compacted_and_ingested_as_an_experiment_keeps_the_experiment_s_
         result = CliRunner().invoke(app, [*args[what], "--out", str(out)])
         assert result.exit_code == 0, result.output
         if i >= 3:  # each half on its own (the second unit's write), then neither re-run changes a row
-            got, expect = tables(plane), tables(want)
-            assert {t: got[t] for t in ("runs", "grades")} == {t: expect[t] for t in ("runs", "grades")}, what
+            got, expect, same = tables(plane), tables(want), ("runs", "grades", "spans", "events")
+            assert {t: got[t] for t in same} == {t: expect[t] for t in same}, what
+            assert [r for r in got["test_cases"] if r not in expect["test_cases"]] == [
+                r for r in got["test_cases"] if "'run-t1'" in r and "'tr-t1'" in r], what  # once, and nothing else
     con = connect(str(plane))
     jobs = [trials[k]["job"] for k in JUDGED]
     q = ("select trial_key, source, contaminated, len(drift) > 0, excluded, task_invalid, grade_trust from runs "
@@ -501,5 +505,10 @@ def test_a_trial_compacted_and_ingested_as_an_experiment_keeps_the_experiment_s_
          JUDGED[k] == "task_invalid", "isolated") for k in JUDGED)
     assert con.sql("select run_id from runs where source != 'experiment'").fetchall() == [("run-plain",)]
     assert con.sql("select run_id from grades where source != 'experiment'").fetchall() == [("run-plain",)]
-    assert con.sql("select count(distinct run_id) from spans where run_id like 'run-t%'").fetchone() == (len(JUDGED),)
-    assert con.sql("select count(*) from test_cases where test_run_id like 'tr-t%'").fetchone() == (len(JUDGED),)
+    for t in ("spans", "events"):
+        assert con.sql(f"select count(*) from {t} where run_id like 'run-%'").fetchone() == (int(t == "spans") * 2,)
+    assert con.sql("select run_id, test_run_id from test_cases where run_id like 'run-%' order by 1").fetchall() == [
+        ("run-plain", "tr-plain"), ("run-t1", "tr-t1")]
+    assert con.sql("select count(*) from (select run_id, test_run_id, case_name from test_cases group by all "
+                   "having count(*) > 1)").fetchone() == (0,)
+    assert con.sql("select count(*) from spans group by run_id, span_id order by 1 desc limit 1").fetchone() == (1,)

@@ -48,15 +48,16 @@ of them. Its after-turn test runs are the exception: `tests.json` has them too. 
 A plane that held both copies before this rule is cleaned by `--rebuild` of the dates, or by re-ingesting.
 
 Experiment and run-set parts are left alone. A trial's turn is the one exception to the compactor's copy winning.
-Its `runs` and `grades` rows are the experiment's, which carry judgments the outbox lacks: contamination, drift,
-exclusion, task validity and trust.
+The experiment's rows carry judgments the outbox lacks: contamination, drift, exclusion, task validity and trust.
+Its trial trace is the job's whole trace, with the turn's spans, events and test runs.
 
-So a compaction leaves out the `runs` and `grades` rows of a turn whose job an experiment part holds, read from
-those parts' `job_id` column. `ingest experiment` takes such rows out of `part-0` too, so either order counts the
+So a compaction leaves out a turn's `runs`, `grades`, `spans` and `events` rows if an experiment part holds its job,
+read from their `job_id` column. `ingest experiment` takes such rows out of `part-0` too, so either order counts the
 trial once.
 
-The turn's spans, events, test runs and manifests stay in `part-0`, under hangar's run id. Readers that start from
-`runs`, such as process metrics, `stats compare` and turn-scoped specs, skip them.
+The turn's test runs go by `test_run_id`: one leaves `part-0` only if the experiment's part has it. One the trial
+trace lacks, as when hangar truncated the job's export, stays. So do the turn's manifests. A plane written
+before this rule is cleaned by `--rebuild` of the dates.
 
 ## Late arrivals
 
