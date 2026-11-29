@@ -3,10 +3,10 @@
 flightdeck reads hangar's runs from Parquet files, never from a live hangar, so reports work while hangar's sandbox
 pools are off. The contract is `flightdeck.parquet/v1`.
 
-<div class="af-figure" markdown>
+<figure class="af-figure af-figure--scroll" markdown>
 --8<-- "docs/assets/flow-data-plane.svg"
 <figcaption>Two ways in (the nightly compactor, ingest on demand), one set of tables out</figcaption>
-</div>
+</figure>
 
 hangar writes each finished run once to a GCS outbox (`hangar.run/v1`, hangar `docs/api/outbox.md`). The nightly
 [compactor](#compactor) turns it into these tables, and DuckDB queries them (ADR-0001 point 3). For one experiment's
@@ -79,7 +79,7 @@ additive within v1.
 
 ## Querying
 
-<figure class="af-figure fd-term" markdown>
+<figure class="af-figure fd-term af-figure--scroll" markdown>
 ![A flightdeck query on the fixture's data plane: select variant and a count of graded runs, joined with grades and grouped by variant; the result is 35 for candidate and 35 for control, tab-separated](assets/query.svg){ width=660 }
 <figcaption>SQL over the fixture's data plane: 35 graded runs in each arm</figcaption>
 </figure>

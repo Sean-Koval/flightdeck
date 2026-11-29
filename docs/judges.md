@@ -13,7 +13,7 @@ hangar 0007 §5.5 set. Estimates combine judge and human labels by prediction-po
 
 Code: `src/flightdeck/judges/`, `src/flightdeck/stats/ppi.py`.
 
-<figure class="af-figure" markdown>
+<figure class="af-figure af-figure--scroll" markdown>
 --8<-- "docs/assets/flow-judge.svg"
 <figcaption>Five steps from a blind sample of human labels to an estimate with an interval</figcaption>
 </figure>

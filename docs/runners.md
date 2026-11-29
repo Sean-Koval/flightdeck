@@ -3,10 +3,10 @@
 flightdeck decides what to run; hangar runs it. A runner hands flightdeck's plan to hangar and brings the results back
 into the data plane.
 
-<div class="af-figure" markdown>
+<figure class="af-figure af-figure--scroll" markdown>
 --8<-- "docs/assets/flow-experiment.svg"
 <figcaption>An experiment's life: suite, plan, cost gate, hangar, collect, report; the cache skips what is already known</figcaption>
-</div>
+</figure>
 
 A plan names task sets, variants and how many trials. Code: `src/flightdeck/runners/`.
 

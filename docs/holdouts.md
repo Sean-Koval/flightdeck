@@ -35,10 +35,10 @@ holdouts/
 
 ## The cycle
 
-<div class="af-figure" markdown>
+<figure class="af-figure af-figure--scroll" markdown>
 --8<-- "docs/assets/flow-holdout.svg"
 <figcaption>Custody of a sealed set: briefed, written blind, sealed, run once, scored once; scanned nightly</figcaption>
-</div>
+</figure>
 
 ### 1. Briefs
 

@@ -42,7 +42,7 @@ terminal above is the run that wrote it, and [Getting started](getting-started.m
 
 ## Five words, one rule { #the-verdict }
 
-<figure class="af-figure" markdown>
+<figure class="af-figure af-figure--scroll" markdown>
 --8<-- "docs/assets/verdict-rule.svg"
 <figcaption>The verdict is one of five words; where the paired difference's 95% interval sits picks it</figcaption>
 </figure>
@@ -63,7 +63,7 @@ finishes, so nobody moves the goalposts. [Reports](reports.md#pre-registration) 
 
 ## Where it sits
 
-<figure class="af-figure" markdown>
+<figure class="af-figure af-figure--scroll" markdown>
 --8<-- "docs/assets/suite.svg"
 <figcaption>hangar runs the trials, flightdeck judges them, the pull request decides; Tower governs risky actions</figcaption>
 </figure>

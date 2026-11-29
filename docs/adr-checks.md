@@ -5,10 +5,10 @@ convention for ADRs is ai-dlc's
 (`docs/decisions/NNNN-slug.md` with knowledge-note frontmatter); the grammar is flightdeck's
 [spec language](spec-matchers.md).
 
-<div class="af-figure" markdown>
+<figure class="af-figure af-figure--scroll" markdown>
 --8<-- "docs/assets/flow-adr-checks.svg"
 <figcaption>The nightly run and its alert, and the label a pull request gets when it edits a check</figcaption>
-</div>
+</figure>
 
 Each check is a spec without the header: `id`, optional `scope`, `applies_when`, `harness` (default `"*"`) and
 `assert`.
