@@ -1,7 +1,7 @@
 # Process metrics
 
-How did an agent run get to its result? Two trials can both pass every hidden test and still differ in how they
-worked. These metrics count what each run did, from its trace alone.
+How did an agent run get to its result? Two trials can pass every hidden test and still work
+differently. These metrics count what each run did, from its trace alone.
 
 They are DuckDB views over the [data plane](data-plane.md), defined in one file:
 [`src/flightdeck/metrics/process.sql`](https://github.com/Sean-Koval/flightdeck/blob/main/src/flightdeck/metrics/process.sql).
@@ -15,7 +15,7 @@ flightdeck query "select idx, label, tool_input from step_labels where run_id = 
 ## Step labels
 
 `step_labels` gives every tool call its labels. `labels` lists every rule a call matches, in this order; `label` is the
-first. A call that writes files, runs the tests and runs the program has all three.
+first. A call that writes, tests and runs the program has all three.
 
 <div class="af-table--names" markdown>
 
@@ -45,8 +45,8 @@ The SDLC labels read an MCP tool by the part of its name after the last `__` or 
 its `method`. `gh` counts in a polling loop too. A bare `gh pr create` is `vcs` first (hangar's `pr.open`).
 
 Labels read from a clipped input are a lower bound. [Label gold sets](label-gold-sets.md) measure how often they are
-right. `idx` is the call's position in its run, from
-zero. `answer_key_risk` marks a read of a reference implementation.
+right. The [executor](label-gold-sets.md#executor) is trace-compiler's, not a label.
+`idx` is the call's position in its run, from zero. `answer_key_risk` marks a read of a reference implementation.
 
 ## The metrics
 
