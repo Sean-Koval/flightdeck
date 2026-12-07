@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 import duckdb
+from conftest import ANSI
 from test_process_metrics import build, plane
 from typer.testing import CliRunner
 
@@ -86,7 +87,7 @@ def test_cli_scores_steps_without_a_data_plane() -> None:
     assert "script\t75%\t100%\t3\n" in out.output
     assert "miss executor\trun-syn\t6\twant template\tgot script\t" in out.output
     none = CliRunner().invoke(app, ["metrics", "labels", "--gold", str(EXECUTOR_GOLD)], env={"FLIGHTDECK_DATA_URI": ""})
-    assert none.exit_code != 0 and "--steps" in none.output
+    assert none.exit_code != 0 and "--steps" in ANSI.sub("", none.output)
 
 
 def test_executor_from_the_data_plane_is_unscored_and_leaves_the_label_output_alone(tmp_path: Path) -> None:
