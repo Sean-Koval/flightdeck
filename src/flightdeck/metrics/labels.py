@@ -1,8 +1,5 @@
 """`flightdeck metrics labels`: how often `step_labels` agrees with a hand-labelled gold set (docs/label-gold-sets.md).
-
-A gold file is JSON lines, one per tool call: `run_id`, `seq`, the hand `label` (the call's main label) and, optionally,
-every `labels` it should carry and its `executor`. Real gold sets are team data and stay in the private data repo.
-"""
+A gold file has a JSON line per tool call. Real gold sets are team data and stay in the private data repo."""
 
 from __future__ import annotations
 
@@ -13,10 +10,11 @@ import typer
 
 from flightdeck.dataplane.duck import connect
 
-# Predictions: the data plane's step_labels (no executor), or trace-compiler's steps file (--steps)
+# Predictions: the data plane's step_labels (no executor), or trace-compiler's steps file (--steps). A null activity
+# (an activity rule was undetermined) is still a call in the file, with a wrong label, so its executor is scored
 PLANE = "select run_id, seq, label, labels, tool_input, null::varchar as executor from step_labels"
-STEPS = """select run_id, seq, activity as label, [activity] as labels, tool as tool_input, executor
-from read_json(?, format = 'newline_delimited', columns = {run_id: 'varchar', seq: 'bigint', tool: 'varchar',
+STEPS = """select run_id, seq, coalesce(activity, 'undetermined') as label, [label] as labels, tool as tool_input,
+executor from read_json(?, format = 'newline_delimited', columns = {run_id: 'varchar', seq: 'bigint', tool: 'varchar',
                activity: 'varchar', executor: 'varchar'})"""
 SQL = """select g.run_id, g.seq, g.label, coalesce(g.labels, [g.label]), s.label, s.labels, s.tool_input, g.executor,
     s.executor from read_json(?, format = 'newline_delimited', columns = {run_id: 'varchar', seq: 'bigint',
@@ -44,6 +42,8 @@ def _part(rows: list[tuple]) -> dict:
 def score(con: duckdb.DuckDBPyConnection, gold: str, steps: str | None = None) -> dict:
     """The first label and the label sets, and under `executor` the same for gold calls that carry one."""
     rows = con.execute(f"with s as ({STEPS if steps else PLANE}) {SQL}", [steps, gold] if steps else [gold]).fetchall()
+    if bad := {r[7] for r in rows} - {None, "script", "template", "agent"}:
+        raise typer.BadParameter(f"gold executor must be script, template or agent, not {', '.join(map(repr, bad))}")
     ex = [(r[0], r[1], r[7], [r[7]], r[8], [r[8]], r[6]) for r in rows if r[7] and r[4] is not None]
     return {**_part([r[:7] for r in rows]), "executor": _part(ex) if any(r[7] for r in rows) else None}
 

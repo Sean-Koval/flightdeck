@@ -45,7 +45,7 @@ The SDLC labels read an MCP tool by the part of its name after the last `__` or 
 its `method`. `gh` counts in a polling loop too. A bare `gh pr create` is `vcs` first (hangar's `pr.open`).
 
 Labels read from a clipped input are a lower bound. [Label gold sets](label-gold-sets.md) measure how often they are
-right. The [executor](label-gold-sets.md#executor) is trace-compiler's, not a label.
+right. The [executor](label-gold-sets.md#executor) is flightdeck's, not a label.
 `idx` is the call's position in its run, from zero. `answer_key_risk` marks a read of a reference implementation.
 
 ## The metrics

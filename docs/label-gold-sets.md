@@ -26,7 +26,7 @@ One JSON object per line, one line per tool call:
 | `run_id`, `seq` | The call, as `step_labels` keys it (`seq` is `hangar.seq`) |
 | `label` | The call's main label: the first of its labels in the [taxonomy's order](process-metrics.md#step-labels) |
 | `labels` | Optional: every label the call should carry. Without it, `[label]` |
-| `executor` | Optional: `script`, `template` or `agent` ([Executor](#executor)). A call without one isn't scored for it |
+| `executor` | Optional: `script`, `template` or `agent` ([Executor](#executor)). Any other value is refused. A call without one isn't scored for it |
 
 </div>
 
@@ -52,8 +52,9 @@ For a hard call, ask whether a person could write the command before the run sta
 is `script`. When only the ticket's values change, it is `template`. When the run's own findings decide it, it is
 `agent`.
 
-trace-compiler applies the executor with rules. flightdeck holds the gold set and scores it. `step_labels` has no
-executor, so `--data` reports every gold executor as unpredicted; score it with `--steps`.
+flightdeck owns this definition; trace-compiler's `executor-v1` rules follow it. flightdeck holds the gold set and
+scores it. `step_labels` has no executor, so `--data` reports every gold executor as unpredicted; score it with
+`--steps`.
 
 ## Scoring a steps file
 
@@ -67,6 +68,14 @@ It is trace-compiler's interchange, one object per tool call: `run_id`, `seq`, `
 `executor`. It also carries `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_creation_tokens` and
 `duration_ms`, any of them null. Other keys are ignored. `activity` is the predicted label, and the call's whole label
 set. Give `--data` or `--steps`; with `--steps`, the data plane is not read.
+
+For a Claude Code transcript, `run_id` is the session id and `seq` the call's order from 1, not `hangar.seq`. So a
+gold set is keyed for one source or the other. A null `activity` means an activity rule was undetermined. The call
+still counts as present, with the label `undetermined`, so it is a miss and its executor is scored.
+
+trace-compiler's activity rules (`hangar-activity-v3`) emit only `reference`, `vcs`, `test`, `edit`, `setup`, `plan`,
+`explore`, `verify` and `other`. They never emit `pr`, `ci_wait`, `review` or `tracker`, so a gold call with one of
+those always misses under `--steps`.
 
 ## Writing one
 
