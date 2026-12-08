@@ -26,6 +26,7 @@ limit, or kept it, and says what the lines bought.
 | [0009](0009-label-and-integrity-budget.md) | Step labels and process integrity get room | 3,850 | Accepted |
 | [0010](0010-default-specs-budget.md) | The team-default spec fixes fit | 3,875 | Accepted |
 | [0012](0012-trial-judgments-budget.md) | A trial's judgments survive the dedupe | 3,900 | Accepted |
+| [0013](0013-executor-scoring-budget.md) | The executor is scored without a data plane | 3,920 | Proposed |
 
 ## The first decision
 

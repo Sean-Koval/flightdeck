@@ -641,8 +641,9 @@ flightdeck metrics labels [OPTIONS]
 
 | Argument or option | Type | Default | Environment | Description |
 | --- | --- | --- | --- | --- |
-| `--gold` | text | required |  | Gold file: JSON lines of run_id, seq, label and optional labels. |
-| `--data` | text | required | `FLIGHTDECK_DATA_URI` | Data plane root. |
+| `--gold` | text | required |  | Gold file: JSON lines of run_id, seq, label, optional labels and executor. |
+| `--data` | text |  | `FLIGHTDECK_DATA_URI` | Data plane root (or --steps). |
+| `--steps` | text |  |  | Score a steps file (JSON lines of run_id, seq, activity, executor) instead of the data plane's step_labels. |
 | `--min-accuracy` | number | `0.0` |  | Exit 1 when first-label accuracy is below this. |
 
 ## `flightdeck compact`

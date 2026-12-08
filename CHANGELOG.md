@@ -6,6 +6,10 @@ checklist ([agent-factory: Releasing](https://sean-koval.github.io/agent-factory
 
 ## Unreleased
 
+- **Metrics:** `flightdeck metrics labels` scores a call's executor (`script`, `template` or `agent`) when the gold set
+  carries one: accuracy, precision and recall per value, and the misses. `--steps` reads predictions from
+  trace-compiler's steps file instead of the data plane, which has no executor; old gold files print as before
+  ([Label gold sets](https://sean-koval.github.io/flightdeck/label-gold-sets/#executor), KAN-671).
 - **Data plane:** a trial both compacted and ingested as an experiment has each span, event and test run once, the
   experiment's, in either order, as KAN-636 did for runs and grades. The experiment's write takes its trials' jobs'
   `spans` and `events` rows out of `part-0`, and the test runs its part has, by `test_run_id`; `flightdeck compact`

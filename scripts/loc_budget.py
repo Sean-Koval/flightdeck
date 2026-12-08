@@ -14,7 +14,7 @@ import argparse
 import sys
 from pathlib import Path
 
-LIMIT = 3900  # docs/decisions/0012-trial-judgments-budget.md (0010 set 3,875, 0009 3,850, 0005 3,785, 0004 2,800)
+LIMIT = 3920  # docs/decisions/0013-executor-scoring-budget.md (0012 set 3,900, 0010 3,875, 0009 3,850, 0005 3,785)
 EXCLUDED = ("ported",)
 
 

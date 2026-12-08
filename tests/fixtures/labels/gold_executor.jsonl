@@ -1,0 +1,12 @@
+{"run_id": "run-syn", "seq": 1, "tool": "Read", "input": "src/app.py", "label": "explore", "executor": "agent", "why": "reads to decide what to change"}
+{"run_id": "run-syn", "seq": 2, "tool": "bash", "input": "git checkout -b KAN-12-slug", "label": "vcs", "executor": "template", "why": "a branch name from the ticket"}
+{"run_id": "run-syn", "seq": 3, "tool": "bash", "input": "pytest -q", "label": "test", "executor": "script", "why": "same command every time, checkable result"}
+{"run_id": "run-syn", "seq": 4, "tool": "Edit", "input": "src/app.py", "label": "edit", "executor": "agent", "why": "editing source"}
+{"run_id": "run-syn", "seq": 5, "tool": "bash", "input": "git status", "label": "vcs", "executor": "script", "why": ""}
+{"run_id": "run-syn", "seq": 6, "tool": "bash", "input": "git commit -m 'KAN-12: add slug'", "label": "vcs", "executor": "template", "why": "the message carries the ticket"}
+{"run_id": "run-syn", "seq": 7, "tool": "bash", "input": "gh pr create --title 'KAN-12: add slug' --fill", "label": "vcs", "executor": "template", "why": "hangar reads a bare gh pr create as pr.open, so vcs"}
+{"run_id": "run-syn", "seq": 8, "tool": "TodoWrite", "input": "plan: parse, then the CLI", "label": "plan", "executor": "agent", "why": "writing a plan"}
+{"run_id": "run-syn", "seq": 9, "tool": "bash", "input": "npm run build", "label": "other", "executor": "script", "why": ""}
+{"run_id": "run-syn", "seq": 10, "tool": "bash", "input": "ruff check src", "label": "other", "executor": "script", "why": "a lint run"}
+{"run_id": "run-syn", "seq": 11, "tool": "bash", "input": "git push -u origin KAN-12-slug", "label": "vcs", "executor": "template", "why": "not in the steps file"}
+{"run_id": "run-syn", "seq": 13, "tool": "bash", "input": "./scripts/check.sh", "label": "other", "executor": "script", "why": "an activity rule was undetermined: steps has a null activity"}
