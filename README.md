@@ -9,6 +9,9 @@
 that from the runs [hangar](https://github.com/Sean-Koval/hangar) already records, as a verdict posted on the
 pull request where the change is reviewed.
 
+> **Parked 2026-12: frozen at v1.0.0-rc.1; see [KAN-740](https://seanmkoval.atlassian.net/browse/KAN-740).** No new work is planned. The paired A/B verdict
+> never ran on a real team decision. The code stays as it is at the tag; reopen the ticket to restart it.
+
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/report-comment-phone-dark.png" width="358" height="368">
   <source media="(max-width: 600px)" srcset="docs/assets/report-comment-phone-light.png" width="358" height="368">

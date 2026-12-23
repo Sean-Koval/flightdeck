@@ -1,6 +1,6 @@
 # 0013: Raise the line limit to 3,920 so the executor is scored without a data plane
 
-Status: Proposed (needs the owner's choice) · Dec 7, 2026 · KAN-671
+Status: Accepted (owner-chosen 2026-12-22, KAN-677) · Dec 7, 2026 · KAN-671
 
 ## Context
 
@@ -25,7 +25,7 @@ The change takes 21 counted lines in `metrics/labels.py`: 3,920, 20 over the lim
 
 ## Decision
 
-B is proposed; the owner chooses.
+B, chosen by the owner on Dec 22, 2026 (KAN-677).
 
 1. `LIMIT` in `scripts/loc_budget.py` is 3,920, with no bank.
 2. Measured with KAN-671: 3,920 counted lines.
@@ -36,7 +36,6 @@ B is proposed; the owner chooses.
 - Gold sets carry an optional `executor`, and old gold files score as before.
 - `--steps` is the path ADR 0010's planned cut needs. Once trace-compiler is the labeller of record, gold sets score
   its steps file, and the SQL labeller can go (KAN-269).
-- If the owner picks A or C instead, this record changes before merge.
 
 <div class="af-next" markdown>
 - [Decisions](index.md) Every record, by theme.
