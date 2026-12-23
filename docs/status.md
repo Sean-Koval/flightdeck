@@ -1,10 +1,11 @@
 # What's shipped
 
-What runs today, what is merged and waiting on a first real run, and the page that explains each.
+What runs today, what was merged but never run for real, and the page that explains each.
 
-The path from ingest to a report on the pull request is shipped. Next comes a first real run for five merged
-features: nightly checks, sealed holdouts, knowledge evals, the trial cache and mutation scoring. The
-[suite roadmap](https://sean-koval.github.io/agent-factory/roadmap/) has the counts and the tickets.
+**Parked 2026-12: frozen at v1.0.0-rc.1; see [KAN-740](https://seanmkoval.atlassian.net/browse/KAN-740).** No new work is planned, and the roadmap is
+retired. The path from ingest to a report on the pull request is shipped. Five merged features never had a first
+real run, and none is scheduled: nightly checks, sealed holdouts, knowledge evals, the trial cache and mutation
+scoring.
 
 ## Shipped
 
@@ -25,9 +26,9 @@ Each of these runs today.
 
 </div>
 
-## Merged, waiting on a first real run
+## Merged, never run for real
 
-The code for each of these is in. It counts as shipped once it has run for real.
+The code for each of these is in. None has run for real; Next is what a restart would do first.
 
 <div class="af-table--stack" markdown>
 
@@ -44,7 +45,7 @@ The code for each of these is in. It counts as shipped once it has run for real.
 ## Small by design
 
 flightdeck's analysis code is capped at 3,920 counted lines, enforced in CI. It is full, so the next growth
-needs a cut ([ADR-0013](decisions/0013-executor-scoring-budget.md), proposed).
+needs a cut ([ADR-0013](decisions/0013-executor-scoring-budget.md)).
 
 Every command and flag is in the [CLI reference](cli.md). What flightdeck reads, writes and pins is in
 [Contracts](contracts.md).
